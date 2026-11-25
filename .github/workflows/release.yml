@@ -15,8 +15,9 @@ permissions: {}
 
 jobs:
   verify:
-    # O commit de release não gera outra versão. Com o GITHUB_TOKEN o push nem
-    # dispara workflows; a trava cobre o caso do RELEASE_TOKEN.
+    # O commit de release não gera outra versão. O push feito com o token do
+    # App dispara workflows (o do GITHUB_TOKEN não); esta trava e o [skip ci]
+    # evitam o ciclo.
     if: ${{ !startsWith(github.event.head_commit.message, 'chore(release):') }}
     runs-on: ubuntu-latest
     permissions:
@@ -55,13 +56,27 @@ jobs:
       pull-requests: read
     outputs:
       version: ${{ steps.release.outputs.version }}
+    env:
+      # Secrets não podem ser usados direto no "if" de um passo.
+      HAS_RELEASE_APP: ${{ secrets.RELEASE_APP_ID != '' }}
     steps:
+      # O commit de versão vai direto para a main, que é protegida; só o GitHub
+      # App de release está na bypass list do ruleset. Troca o App ID e a chave
+      # (secrets RELEASE_APP_ID e RELEASE_APP_PRIVATE_KEY) por um token
+      # temporário (1 h). Sem os secrets (ex.: primeiro push, antes do ruleset),
+      # usa o GITHUB_TOKEN, que só consegue gravar se a main não for protegida.
+      - name: Token do App de release
+        id: app-token
+        if: env.HAS_RELEASE_APP == 'true'
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          # Com proteção de branch na main, cadastre o secret RELEASE_TOKEN
-          # (PAT ou token de GitHub App com permissão de push na main).
-          token: ${{ secrets.RELEASE_TOKEN || github.token }}
+          token: ${{ steps.app-token.outputs.token || github.token }}
 
       - name: Descobre a branch de origem
         id: source
