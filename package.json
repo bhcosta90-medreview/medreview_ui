@@ -1,5 +1,5 @@
 {
-  "name": "@medreview/membros-ui",
+  "name": "@medreview/membros-ui-web",
   "version": "0.1.0",
   "description": "Design system da área de membros (Vue 3 + TypeScript + Tailwind)",
   "type": "module",

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## O que é
 
-`@medreview/membros-ui`: design system da área de membros. Biblioteca Vue 3 + TypeScript, estilizada com Tailwind 3, documentada no Storybook 8. O consumidor previsto é o app Nuxt em `../membros` (integração ainda não feita; pacote ainda não publicado).
+`@medreview/membros-ui-web`: design system da área de membros. Biblioteca Vue 3 + TypeScript, estilizada com Tailwind 3, documentada no Storybook 8. O consumidor previsto é o app Nuxt em `../membros` (integração ainda não feita; pacote ainda não publicado).
 
 ## Referência visual
 
