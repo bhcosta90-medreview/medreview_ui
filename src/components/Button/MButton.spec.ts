@@ -9,7 +9,7 @@ describe('MButton', () => {
     const w = mount(MButton, { slots: { default: 'Salvar' } })
     expect(w.text()).toBe('Salvar')
     expect(w.attributes('type')).toBe('button')
-    expect(has(w, 'bg-[var(--btn-primary-bg)]')).toBe(true)
+    expect(has(w, '!bg-[var(--btn-primary-bg)]')).toBe(true)
     expect(has(w, 'text-[color:var(--btn-on-primary)]')).toBe(true)
   })
 
@@ -20,15 +20,15 @@ describe('MButton', () => {
   })
 
   it.each([
-    ['primary', 'primary', 'bg-[var(--btn-primary-bg)]'],
-    ['primary', 'vibrant', 'bg-[var(--btn-accent-bg)]'],
-    ['primary', 'tertiary', 'bg-[var(--btn-neutral-bg)]'],
+    ['primary', 'primary', '!bg-[var(--btn-primary-bg)]'],
+    ['primary', 'vibrant', '!bg-[var(--btn-accent-bg)]'],
+    ['primary', 'tertiary', '!bg-[var(--btn-neutral-bg)]'],
     ['secondary', 'primary', 'border-[color:var(--btn-highlight)]'],
     ['secondary', 'vibrant', 'border-[color:var(--btn-vibrant-outline-border)]'],
     ['secondary', 'tertiary', 'border-[color:var(--btn-neutral-outline-border)]'],
     ['tertiary', 'primary', 'text-[color:var(--btn-highlight)]'],
-    ['tertiary', 'vibrant', 'bg-[var(--btn-inverse-bg)]'],
-    ['tertiary', 'tertiary', 'bg-[var(--btn-neutral-ghost-bg)]'],
+    ['tertiary', 'vibrant', '!bg-[var(--btn-inverse-bg)]'],
+    ['tertiary', 'tertiary', '!bg-[var(--btn-neutral-ghost-bg)]'],
   ] as const)('aplica kind=%s color=%s', (kind, color, cls) => {
     expect(has(mount(MButton, { props: { kind, color } }), cls)).toBe(true)
   })
@@ -36,23 +36,41 @@ describe('MButton', () => {
   describe('kind="gradient"', () => {
     it('preenche com o gradiente da marca e ignora color', () => {
       const w = mount(MButton, { props: { kind: 'gradient', color: 'tertiary' } })
-      expect(has(w, '[background-image:var(--btn-gradient-bg)]')).toBe(true)
+      expect(has(w, '![background-image:var(--btn-gradient-bg)]')).toBe(true)
       expect(has(w, 'text-[color:var(--btn-gradient-text)]')).toBe(true)
-      expect(has(w, 'bg-[var(--btn-neutral-bg)]')).toBe(false)
+      expect(has(w, '!bg-[var(--btn-neutral-bg)]')).toBe(false)
     })
 
     it('hover e pressed sobrepõem um véu ao gradiente, só quando acionável', () => {
       const states = mount(MButton, { props: { kind: 'gradient' } }).classes().filter(c => c.includes('hover:') || c.includes('active:'))
-      expect(states).toContain('interactive:hover:[background-image:linear-gradient(var(--btn-gradient-hover-overlay),var(--btn-gradient-hover-overlay)),var(--btn-gradient-bg)]')
-      expect(states).toContain('interactive:active:[background-image:linear-gradient(var(--btn-gradient-pressed-overlay),var(--btn-gradient-pressed-overlay)),var(--btn-gradient-bg)]')
+      expect(states).toContain('interactive:hover:![background-image:linear-gradient(var(--btn-gradient-hover-overlay),var(--btn-gradient-hover-overlay)),var(--btn-gradient-bg)]')
+      expect(states).toContain('interactive:active:![background-image:linear-gradient(var(--btn-gradient-pressed-overlay),var(--btn-gradient-pressed-overlay)),var(--btn-gradient-bg)]')
       expect(states.every(c => c.startsWith('interactive:'))).toBe(true)
     })
 
     it('desabilitado perde o gradiente e usa o visual de desabilitado', () => {
       const w = mount(MButton, { props: { kind: 'gradient', disabled: true } })
-      expect(has(w, 'bg-[var(--btn-disabled-bg)]')).toBe(true)
-      expect(has(w, '[background-image:var(--btn-gradient-bg)]')).toBe(false)
+      expect(has(w, '!bg-[var(--btn-disabled-bg)]')).toBe(true)
+      expect(has(w, '![background-image:var(--btn-gradient-bg)]')).toBe(false)
     })
+  })
+
+  it('fundos saem com important para vencer o preflight duplicado do consumidor', () => {
+    const backgroundClasses = (w: ReturnType<typeof mount>) => w.classes().filter(c => /(^|:)!?(bg-|\[background-image:)/.test(c) && !c.startsWith('focus-visible:'))
+    const cases = [
+      ...(['primary', 'secondary', 'tertiary'] as const).flatMap(kind => (['primary', 'vibrant', 'tertiary'] as const).map(color => ({ kind, color }))),
+      { kind: 'gradient' as const },
+      { disabled: true },
+      { disabled: true, color: 'vibrant' as const },
+    ]
+    for (const props of cases) {
+      const classes = backgroundClasses(mount(MButton, { props }))
+      expect(classes.length, JSON.stringify(props)).toBeGreaterThan(0)
+      for (const cls of classes)
+        expect(cls.replace(/^(\w+:)*/, ''), cls).toMatch(/^!/)
+    }
+    expect(has(mount(MButton, { props: { kind: 'gradient' } }), '![background-image:var(--btn-gradient-bg)]')).toBe(true)
+    expect(has(mount(MButton, { props: { kind: 'primary' } }), '!bg-[var(--btn-primary-bg)]')).toBe(true)
   })
 
   it('hover e pressed só valem com o botão acionável (variante interactive:)', () => {
@@ -71,7 +89,7 @@ describe('MButton', () => {
   it('desabilitado: atributo disabled, visual de desabilitado e sem click', async () => {
     const w = mount(MButton, { props: { disabled: true, kind: 'secondary' } })
     expect(w.attributes('disabled')).toBeDefined()
-    expect(has(w, 'bg-[var(--btn-disabled-bg)]')).toBe(true)
+    expect(has(w, '!bg-[var(--btn-disabled-bg)]')).toBe(true)
     expect(has(w, 'border-[color:var(--btn-highlight)]')).toBe(false)
     await w.trigger('click')
     expect(w.emitted('click')).toBeUndefined()
@@ -196,7 +214,7 @@ describe('MButton', () => {
       expect(w.attributes('href')).toBeUndefined()
       expect(w.attributes('aria-disabled')).toBe('true')
       expect(w.attributes('tabindex')).toBe('-1')
-      expect(has(w, 'bg-[var(--btn-disabled-bg)]')).toBe(true)
+      expect(has(w, '!bg-[var(--btn-disabled-bg)]')).toBe(true)
       await w.trigger('click')
       expect(w.emitted('click')).toBeUndefined()
     })
