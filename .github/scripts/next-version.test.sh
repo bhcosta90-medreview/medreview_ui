@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testes do next-version.sh. Uso: bash scripts/next-version.test.sh
+# Testes do next-version.sh. Uso: bash .github/scripts/next-version.test.sh
 set -uo pipefail
 
 script="$(dirname "$0")/next-version.sh"
