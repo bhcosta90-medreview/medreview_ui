@@ -162,6 +162,10 @@ export interface NeutralPalette {
   successBorder: string
   /** colors/text/text-success */
   successText: string
+  /** backgrounds/surface/bg-surface-hover (item ativo da lista do select) */
+  surfaceHover: string
+  /** Ícone dos itens da lista do select (página "-- Dropdown") */
+  menuItemIcon: string
 }
 
 export const neutrals: Record<ThemeMode, NeutralPalette> = {
@@ -206,6 +210,8 @@ export const neutrals: Record<ThemeMode, NeutralPalette> = {
     errorText: '#EC8DB0',
     successBorder: '#7CE1A7',
     successText: '#7CE1A7',
+    surfaceHover: '#38444F',
+    menuItemIcon: '#EFF1F4',
   },
   light: {
     background: '#FFFFFF',
@@ -249,6 +255,8 @@ export const neutrals: Record<ThemeMode, NeutralPalette> = {
     errorText: '#741538',
     successBorder: '#30BB6B',
     successText: '#226341',
+    surfaceHover: '#D1D9E0',
+    menuItemIcon: '#1A1F25',
   },
 }
 
@@ -260,8 +268,8 @@ export function withAlpha(hex: string, alpha: number): string {
 
 /**
  * Variáveis CSS resolvidas para uma vertical/modo. Os nomes `--color-*` seguem o
- * padrão do membros; os `--btn-*`, `--input-*`, `--checkbox-*` e `--link-*` são
- * os tokens semânticos do MButton, MInput, MCheckbox e MLink.
+ * padrão do membros; os `--btn-*`, `--input-*`, `--select-*`, `--checkbox-*` e
+ * `--link-*` são os tokens semânticos do MButton, MInput, MSelect, MCheckbox e MLink.
  */
 export function themeVars(vertical: Vertical, mode: ThemeMode): Record<string, string> {
   const b = brands[vertical][mode]
@@ -356,6 +364,20 @@ export function themeVars(vertical: Vertical, mode: ThemeMode): Record<string, s
     '--input-disabled-bg': n.disabledBg,
     '--input-disabled-border': n.disabledBorder,
     '--input-disabled-text': n.disabledText,
+
+    // MSelect (página "-- Dropdown"): a caixa reaproveita os `--input-*`. Sombra
+    // "Shadows/Hard Shadow"; o chevron é text-primary no escuro e text-secondary
+    // no claro; o ícone da caixa é text-primary no escuro e placeholder no claro.
+    '--select-icon': dark ? n.text : n.placeholder,
+    '--select-chevron': dark ? n.text : n.textSecondary,
+    '--select-menu-bg': n.surface,
+    '--select-menu-border': n.inputBorder,
+    '--select-menu-shadow': `0 4px 20px 0 rgba(100,61,44,0.1), 0 4px 4px 0 ${withAlpha(b.primaryAlphaBase, 0.05)}`,
+    '--select-item-text': n.textSecondary,
+    '--select-item-icon': n.menuItemIcon,
+    '--select-item-active-bg': n.surfaceHover,
+    '--select-item-active-text': n.text,
+    '--select-item-disabled-text': n.disabledText,
 
     // MCheckbox (página "-- Checkbox"). Anel de foco: primária a 50% no escuro,
     // "interactive-focus" (light-primary) no claro. O ✓ tem a cor da superfície.

@@ -97,6 +97,17 @@ describe('palette', () => {
     expect(normalizeVertical('xpto')).toBe('r1')
     expect(normalizeVertical('oftreview')).toBe('oftreview')
   })
+
+  it('tokens do select seguem a página "-- Dropdown"', () => {
+    const dark = themeVars('anestreview', 'dark')
+    const light = themeVars('anestreview', 'light')
+    expect(dark['--select-item-active-bg']).toBe('#38444F')
+    expect(light['--select-item-active-bg']).toBe('#D1D9E0')
+    expect(dark['--select-menu-border']).toBe(dark['--input-border'])
+    expect(dark['--select-menu-shadow']).toBe('0 4px 20px 0 rgba(100,61,44,0.1), 0 4px 4px 0 #00B6F10D')
+    expect(dark['--select-chevron']).toBe('#EFF1F4')
+    expect(light['--select-chevron']).toBe('#38444F')
+  })
 })
 
 describe('buildThemeCss', () => {
