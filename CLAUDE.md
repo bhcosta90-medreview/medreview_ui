@@ -66,6 +66,10 @@ Fluxo: `src/tokens/palette.ts` → `themeVars(vertical, mode)` → `src/tokens/t
 
 Vite em lib mode com duas entradas (`index`, `tailwind-preset`), formatos ES e CJS (o `tailwind.config.js` do membros usa `require`). `vite-plugin-dts` gera os tipos; ele é removido do Storybook em `.storybook/main.ts` (`viteFinal`). `themes.css` é copiado para `dist/` no `pnpm build`.
 
+## Release
+
+`.github/workflows/release.yml` roda a cada push na `main`: o job `verify` (typecheck, `pnpm test`, `scripts/next-version.test.sh`) precisa passar para o `release` criar a versão. A regra fica em `scripts/next-version.sh`: base é a maior tag `X.Y.Z`/`vX.Y.Z` (ou `0.0.0`); branch com segmento `bugfix/` ou `hotfix/` sobe o patch, qualquer outra sobe o minor. O bot grava o `version` do `package.json`, commita `chore(release): X.Y.Z [skip ci]` e cria a tag `X.Y.Z` nesse commit (push atômico, com retry se a `main` andar). **Não altere o `version` do `package.json` à mão**; para subir o major, crie a tag manualmente (ex.: `1.0.0`). Com proteção de branch na `main`, o workflow precisa do secret `RELEASE_TOKEN`. Ainda não há lint (ESLint); quando existir um `pnpm lint`, ele entra no `verify`.
+
 ## Documentação de features
 
 Os documentos de cada feature ficam em `docs-bhcosta90/<branch>/` (ignorado pelo gitignore global, não versionado).
