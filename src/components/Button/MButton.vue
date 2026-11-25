@@ -17,8 +17,8 @@ const props = withDefaults(defineProps<ButtonProps>(), {
 const emit = defineEmits<{ click: [event: MouseEvent] }>()
 const slots: Slots = useSlots()
 
-// Valores do Figma (página "-- Buttons"): altura 40, gap 6, padding 14
-// (12 do lado do ícone), raio 10, Exo 2 SemiBold 16, ícone 20.
+// Valores do Figma (página "-- Buttons"): raio 10, Exo 2 SemiBold, ícone 20.
+// Altura, fonte, gap e padding variam por tamanho (mapas abaixo).
 // Classes escritas por extenso para o Tailwind do consumidor encontrá-las no
 // dist. Hover/pressed usam a variante `interactive:` do preset (não :disabled e
 // não aria-disabled), que vale para <button> e <a> e ignora disabled/loading.
@@ -44,15 +44,38 @@ const kindColorClasses: Record<Exclude<ButtonKind, 'gradient'>, Record<ButtonCol
 // sobrepõem um véu (claro/escuro) ao gradiente, sem trocar a cor de fundo.
 const gradientClasses = 'border-transparent !bg-[var(--btn-primary-bg)] ![background-image:var(--btn-gradient-bg)] text-[color:var(--btn-gradient-text)] interactive:hover:![background-image:linear-gradient(var(--btn-gradient-hover-overlay),var(--btn-gradient-hover-overlay)),var(--btn-gradient-bg)] interactive:active:![background-image:linear-gradient(var(--btn-gradient-pressed-overlay),var(--btn-gradient-pressed-overlay)),var(--btn-gradient-bg)]'
 
-// md = 40 (Figma). lg = 48, fora do Figma (ação principal do membros).
+// Escala do Figma (frame "Tamanhos de botão"): altura, fonte e gap por tamanho.
 const sizeClasses: Record<ButtonSize, string> = {
-  md: 'h-10',
-  lg: 'h-12',
+  xs: 'h-9 gap-1 text-sm',
+  sm: 'h-10 gap-1.5 text-sm',
+  md: 'h-11 gap-1.5 text-base',
+  lg: 'h-12 gap-2 text-base',
+  xl: 'h-14 gap-2 text-base',
 }
 
 const iconOnlySizeClasses: Record<ButtonSize, string> = {
-  md: 'w-10 px-0',
+  xs: 'w-9 px-0',
+  sm: 'w-10 px-0',
+  md: 'w-11 px-0',
   lg: 'w-12 px-0',
+  xl: 'w-14 px-0',
+}
+
+// Padding horizontal do Figma (12/14/16/20/24); o lado com ícone tem 2 px a menos.
+const paddingLeftClasses: Record<ButtonSize, { text: string, icon: string }> = {
+  xs: { text: 'pl-3', icon: 'pl-2.5' },
+  sm: { text: 'pl-3.5', icon: 'pl-3' },
+  md: { text: 'pl-4', icon: 'pl-3.5' },
+  lg: { text: 'pl-5', icon: 'pl-[18px]' },
+  xl: { text: 'pl-6', icon: 'pl-[22px]' },
+}
+
+const paddingRightClasses: Record<ButtonSize, { text: string, icon: string }> = {
+  xs: { text: 'pr-3', icon: 'pr-2.5' },
+  sm: { text: 'pr-3.5', icon: 'pr-3' },
+  md: { text: 'pr-4', icon: 'pr-3.5' },
+  lg: { text: 'pr-5', icon: 'pr-[18px]' },
+  xl: { text: 'pr-6', icon: 'pr-[22px]' },
 }
 
 const disabledClasses: Record<ButtonColor, string> = {
@@ -73,7 +96,9 @@ const hasTrailing = computed<boolean>(() => !!props.iconRight || !!slots.trailin
 const paddingClasses = computed(() => {
   if (props.iconOnly)
     return iconOnlySizeClasses[props.size]
-  return [hasLeading.value ? 'pl-3' : 'pl-3.5', hasTrailing.value ? 'pr-3' : 'pr-3.5']
+  const left = paddingLeftClasses[props.size]
+  const right = paddingRightClasses[props.size]
+  return [hasLeading.value ? left.icon : left.text, hasTrailing.value ? right.icon : right.text]
 })
 
 // Elemento renderizado: <button>, <a href> ou o link de rota do app.
@@ -116,7 +141,7 @@ const variantClasses = computed<string>(() => {
 })
 
 const classes = computed(() => [
-  'inline-flex select-none no-underline items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] border border-solid font-exo2 text-base font-semibold leading-none transition-colors',
+  'inline-flex select-none no-underline items-center justify-center whitespace-nowrap rounded-[10px] border border-solid font-exo2 font-semibold leading-none transition-colors',
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--btn-primary-bg)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--color-background)]',
   sizeClasses[props.size],
   paddingClasses.value,

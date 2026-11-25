@@ -35,7 +35,7 @@ const code = (value: string) => ({ docs: { source: { code: value } }, [USAGE_PAR
 
 const kinds = ['primary', 'secondary', 'tertiary'] as const
 const colors = ['primary', 'vibrant', 'tertiary'] as const
-const sizes = ['md', 'lg'] as const
+const sizes = ['xs', 'sm', 'md', 'lg', 'xl'] as const
 // gradient fica fora das grades kind × color: ignora `color`.
 const allKinds = [...kinds, 'gradient'] as const
 
@@ -46,14 +46,14 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: 'Botão do design system. Referência: Figma, página "-- Buttons". `kind` é o estilo (preenchido, contorno, texto) e `color` é a cor (marca, destaque, neutro). `kind="gradient"` (fora do Figma) preenche com o gradiente da marca e ignora `color`. `size="lg"` (48 px, fora do Figma) é para a ação principal da tela.',
+        component: 'Botão do design system. Referência: Figma, página "-- Buttons". `kind` é o estilo (preenchido, contorno, texto) e `color` é a cor (marca, destaque, neutro). `kind="gradient"` (fora do Figma) preenche com o gradiente da marca e ignora `color`. `size` segue a escala do Figma ("Tamanhos de botão"): xs 36, sm 40, md 44 (padrão), lg 48 e xl 56 px.',
       },
     },
   },
   argTypes: {
     kind: { control: 'inline-radio', options: allKinds },
     color: { control: 'inline-radio', options: colors },
-    size: { control: 'inline-radio', options: sizes, description: '`md` = 40 px (Figma). `lg` = 48 px, fora do Figma (ação principal do membros).' },
+    size: { control: 'inline-radio', options: sizes, description: 'Altura / texto / padding horizontal (Figma): xs 36/14/12, sm 40/14/14, md 44/16/16 (padrão), lg 48/16/20, xl 56/16/24.' },
     type: { control: 'inline-radio', options: ['button', 'submit', 'reset'] },
     icon: iconControl,
     iconRight: iconControl,
@@ -149,7 +149,8 @@ export const Estados: Story = {
 
 export const Tamanhos: Story = {
   parameters: code(sfc(['Plus'], `
-<!-- size: md (40 px, padrão, Figma) | lg (48 px, fora do Figma: ação principal da tela) -->
+<!-- size: xs (36 px) | sm (40) | md (44, padrão) | lg (48) | xl (56) -->
+<MButton size="sm">Cancelar</MButton>
 <MButton>Salvar</MButton>
 <MButton size="lg">Atualizar informações</MButton>
 <MButton :icon="Plus" size="lg" icon-only aria-label="Adicionar" />`)),

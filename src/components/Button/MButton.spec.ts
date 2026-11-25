@@ -13,9 +13,9 @@ describe('MButton', () => {
     expect(has(w, 'text-[color:var(--btn-on-primary)]')).toBe(true)
   })
 
-  it('usa as medidas do Figma: altura 40, raio 10, padding 14, gap 6', () => {
+  it('usa as medidas do Figma (md): altura 44, raio 10, padding 16, gap 6', () => {
     const w = mount(MButton)
-    for (const cls of ['h-10', 'rounded-[10px]', 'pl-3.5', 'pr-3.5', 'gap-1.5', 'text-base', 'font-semibold'])
+    for (const cls of ['h-11', 'rounded-[10px]', 'pl-4', 'pr-4', 'gap-1.5', 'text-base', 'font-semibold'])
       expect(has(w, cls), cls).toBe(true)
   })
 
@@ -104,7 +104,7 @@ describe('MButton', () => {
     expect(w.find('[data-testid="m-button-spinner"]').exists()).toBe(true)
     expect(w.attributes('aria-busy')).toBe('true')
     expect(w.attributes('disabled')).toBeDefined()
-    expect(has(w, 'pl-3')).toBe(true)
+    expect(has(w, 'pl-3.5')).toBe(true)
     await w.trigger('click')
     expect(w.emitted('click')).toBeUndefined()
   })
@@ -114,10 +114,10 @@ describe('MButton', () => {
     expect(w.find('[data-testid="m-button-leading"]').exists()).toBe(false)
   })
 
-  it('ícones: padding 12 do lado do ícone e ordem correta', () => {
+  it('ícones: padding 14 do lado do ícone (md) e ordem correta', () => {
     const w = mount(MButton, { slots: { default: 'Texto', leading: '<i>L</i>', trailing: '<i>T</i>' } })
-    expect(has(w, 'pl-3')).toBe(true)
-    expect(has(w, 'pr-3')).toBe(true)
+    expect(has(w, 'pl-3.5')).toBe(true)
+    expect(has(w, 'pr-3.5')).toBe(true)
     const html = w.html()
     expect(html.indexOf('m-button-leading')).toBeLessThan(html.indexOf('Texto'))
     expect(html.indexOf('m-button-trailing')).toBeGreaterThan(html.indexOf('Texto'))
@@ -134,8 +134,8 @@ describe('MButton', () => {
     }
     expect(w.find('[data-testid="m-button-leading"] svg').classes().join(' ')).toContain('lucide-plus')
     expect(w.find('[data-testid="m-button-trailing"] svg').classes().join(' ')).toContain('lucide-arrow-right')
-    expect(has(w, 'pl-3')).toBe(true)
-    expect(has(w, 'pr-3')).toBe(true)
+    expect(has(w, 'pl-3.5')).toBe(true)
+    expect(has(w, 'pr-3.5')).toBe(true)
   })
 
   it('slot tem prioridade sobre a prop icon', () => {
@@ -148,7 +148,7 @@ describe('MButton', () => {
     const w = mount(MButton, { props: { iconOnly: true, icon: Plus }, slots: { default: 'não aparece' }, attrs: { 'aria-label': 'Adicionar' } })
     expect(w.text()).toBe('')
     expect(w.findAll('svg')).toHaveLength(1)
-    expect(has(w, 'w-10')).toBe(true)
+    expect(has(w, 'w-11')).toBe(true)
   })
 
   it('carregando com icon: o spinner substitui o ícone', () => {
@@ -157,37 +157,59 @@ describe('MButton', () => {
     expect(w.find('.lucide-plus').exists()).toBe(false)
   })
 
-  it('iconOnly: quadrado 40×40 sem padding', () => {
+  it('iconOnly: quadrado 44×44 sem padding (md)', () => {
     const w = mount(MButton, { props: { iconOnly: true }, slots: { default: '<i>+</i>' }, attrs: { 'aria-label': 'Adicionar' } })
-    expect(has(w, 'w-10')).toBe(true)
+    expect(has(w, 'w-11')).toBe(true)
     expect(has(w, 'px-0')).toBe(true)
     expect(w.attributes('aria-label')).toBe('Adicionar')
   })
 
-  describe('size', () => {
-    it('padrão é md: altura 40', () => {
+  describe('size (Figma: "Tamanhos de botão")', () => {
+    // [size, altura, fonte, gap, padding sem ícone (l/r), padding do lado do ícone (l/r), iconOnly]
+    const table = [
+      ['xs', 'h-9', 'text-sm', 'gap-1', 'pl-3', 'pr-3', 'pl-2.5', 'pr-2.5', 'w-9'],
+      ['sm', 'h-10', 'text-sm', 'gap-1.5', 'pl-3.5', 'pr-3.5', 'pl-3', 'pr-3', 'w-10'],
+      ['md', 'h-11', 'text-base', 'gap-1.5', 'pl-4', 'pr-4', 'pl-3.5', 'pr-3.5', 'w-11'],
+      ['lg', 'h-12', 'text-base', 'gap-2', 'pl-5', 'pr-5', 'pl-[18px]', 'pr-[18px]', 'w-12'],
+      ['xl', 'h-14', 'text-base', 'gap-2', 'pl-6', 'pr-6', 'pl-[22px]', 'pr-[22px]', 'w-14'],
+    ] as const
+
+    it('padrão é md: altura 44, texto 16, padding 16', () => {
       const w = mount(MButton)
-      expect(has(w, 'h-10')).toBe(true)
-      expect(has(w, 'h-12')).toBe(false)
+      expect(has(w, 'h-11')).toBe(true)
+      expect(has(w, 'text-base')).toBe(true)
+      expect(has(w, 'pl-4')).toBe(true)
+      expect(has(w, 'pr-4')).toBe(true)
     })
 
-    it('size="lg": altura 48', () => {
-      const w = mount(MButton, { props: { size: 'lg' } })
-      expect(has(w, 'h-12')).toBe(true)
-      expect(has(w, 'h-10')).toBe(false)
+    it.each(table)('size="%s": altura, fonte, gap e padding', (size, h, text, gap, pl, pr) => {
+      const w = mount(MButton, { props: { size } })
+      for (const c of [h, text, gap, pl, pr])
+        expect(has(w, c)).toBe(true)
+      for (const other of table.filter(t => t[0] !== size))
+        expect(has(w, other[1])).toBe(false)
     })
 
-    it('iconOnly com lg: quadrado 48×48', () => {
-      const w = mount(MButton, { props: { iconOnly: true, icon: Plus, size: 'lg' }, attrs: { 'aria-label': 'Adicionar' } })
-      expect(has(w, 'w-12')).toBe(true)
-      expect(has(w, 'w-10')).toBe(false)
+    it.each(table)('size="%s": lado do ícone com 2 px a menos', (size, _h, _t, _g, pl, pr, plIcon, prIcon) => {
+      const left = mount(MButton, { props: { size, icon: Plus } })
+      expect(has(left, plIcon)).toBe(true)
+      expect(has(left, pr)).toBe(true)
+      const right = mount(MButton, { props: { size, iconRight: Plus } })
+      expect(has(right, pl)).toBe(true)
+      expect(has(right, prIcon)).toBe(true)
+    })
+
+    it.each(table)('size="%s": iconOnly quadrado na altura, ícone de 20', (size, h, _t, _g, _pl, _pr, _pli, _pri, width) => {
+      const w = mount(MButton, { props: { iconOnly: true, icon: Plus, size }, attrs: { 'aria-label': 'Adicionar' } })
+      expect(has(w, h)).toBe(true)
+      expect(has(w, width)).toBe(true)
       expect(has(w, 'px-0')).toBe(true)
+      expect(w.find('svg').attributes('width')).toBe('20')
     })
 
-    it('iconOnly padrão continua 40×40', () => {
-      const w = mount(MButton, { props: { iconOnly: true, icon: Plus }, attrs: { 'aria-label': 'Adicionar' } })
-      expect(has(w, 'w-10')).toBe(true)
-      expect(has(w, 'w-12')).toBe(false)
+    it('raio de 10 px em todos os tamanhos', () => {
+      for (const [size] of table)
+        expect(has(mount(MButton, { props: { size } }), 'rounded-[10px]')).toBe(true)
     })
   })
 
