@@ -12,7 +12,13 @@
 export type ThemeMode = 'dark' | 'light'
 export type Vertical = 'r1' | 'anestreview' | 'oftreview' | 'vascreview' | 'ortopreview'
 
-export const verticals: readonly Vertical[] = ['r1', 'anestreview', 'oftreview', 'vascreview', 'ortopreview']
+export const verticals: readonly Vertical[] = [
+  'r1',
+  'anestreview',
+  'oftreview',
+  'vascreview',
+  'ortopreview',
+]
 export const modes: readonly ThemeMode[] = ['dark', 'light']
 
 export const defaultVertical: Vertical = 'r1'
@@ -32,15 +38,17 @@ export interface BrandPalette {
   primaryAlphaBase: string
 }
 
-const brand = (
-  primary: string,
-  accent: string,
-  lightPrimary: string,
-  lightPrimary2: string,
-  darkPrimary: string,
-  darkPrimary2: string,
-  primaryAlphaBase: string,
-): BrandPalette => ({ primary, accent, lightPrimary, lightPrimary2, darkPrimary, darkPrimary2, primaryAlphaBase })
+function brand(primary: string, accent: string, lightPrimary: string, lightPrimary2: string, darkPrimary: string, darkPrimary2: string, primaryAlphaBase: string): BrandPalette {
+  return {
+    primary,
+    accent,
+    lightPrimary,
+    lightPrimary2,
+    darkPrimary,
+    darkPrimary2,
+    primaryAlphaBase,
+  }
+}
 
 const ortop: Record<ThemeMode, BrandPalette> = {
   dark: brand('#C48461', '#D6713A', '#DFC0A8', '#CE9D7B', '#643D2C', '#231D16', '#D6713A'),
@@ -286,7 +294,9 @@ export function themeVars(vertical: Vertical, mode: ThemeMode): Record<string, s
 
     // Kind=Primary (preenchido)
     '--btn-primary-bg': b.primary,
-    '--btn-primary-hover-bg': dark ? withAlpha(b.primaryAlphaBase, 0.5) : b.lightPrimary2,
+    '--btn-primary-hover-bg': dark
+      ? withAlpha(b.primaryAlphaBase, 0.5)
+      : b.lightPrimary2,
     '--btn-primary-pressed-bg': b.darkPrimary,
     '--btn-on-primary': n.textOnPrimary,
     '--btn-on-primary-pressed': n.textOnPrimaryPressed,
@@ -385,7 +395,9 @@ export function themeVars(vertical: Vertical, mode: ThemeMode): Record<string, s
     '--checkbox-border': n.checkBorder,
     '--checkbox-active': b.primary,
     '--checkbox-mark': n.surface,
-    '--checkbox-focus-ring': dark ? withAlpha(b.primaryAlphaBase, 0.5) : b.lightPrimary,
+    '--checkbox-focus-ring': dark
+      ? withAlpha(b.primaryAlphaBase, 0.5)
+      : b.lightPrimary,
     '--checkbox-label': n.textSecondary,
     '--checkbox-checked-label': n.text,
     '--checkbox-disabled-bg': n.disabledBg,
@@ -400,5 +412,7 @@ export function themeVars(vertical: Vertical, mode: ThemeMode): Record<string, s
 }
 
 export function normalizeVertical(vertical: string): Vertical {
-  return (verticals as readonly string[]).includes(vertical) ? (vertical as Vertical) : defaultVertical
+  return (verticals as readonly string[]).includes(vertical)
+    ? (vertical as Vertical)
+    : defaultVertical
 }

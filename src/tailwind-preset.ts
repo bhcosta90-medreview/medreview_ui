@@ -19,9 +19,9 @@ const preset = {
         ds: {
           // Cores gerais. As cores do botão são tokens `--btn-*` usados
           // direto no componente (bg-[var(--btn-…)]), não entram aqui.
-          'background': 'var(--color-background)',
-          'text': 'var(--color-text)',
-          'primary': 'var(--color-primary)',
+          background: 'var(--color-background)',
+          text: 'var(--color-text)',
+          primary: 'var(--color-primary)',
         },
       },
       // bg-ds-brand-gradient: gradiente da marca por vertical/modo.

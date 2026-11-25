@@ -1,6 +1,6 @@
 import type { Preview } from '@storybook/vue3'
-import { defaultMode, defaultVertical, modes, verticals } from '../src/tokens/palette'
 import { reactive, toRefs } from 'vue'
+import { defaultMode, defaultVertical, modes, verticals } from '../src/tokens/palette'
 import './storybook.css'
 
 const themeState = reactive({ vertical: defaultVertical as string, mode: defaultMode as string })
@@ -29,7 +29,15 @@ const preview: Preview = {
       toolbar: {
         title: 'Modo',
         icon: 'mirror',
-        items: modes.map(m => ({ value: m, title: m === 'dark' ? 'Escuro' : 'Claro', icon: m === 'dark' ? 'moon' : 'sun' })),
+        items: modes.map(m => ({
+          value: m,
+          title: m === 'dark'
+            ? 'Escuro'
+            : 'Claro',
+          icon: m === 'dark'
+            ? 'moon'
+            : 'sun',
+        })),
         dynamicTitle: true,
       },
     },

@@ -28,15 +28,27 @@ export interface UsageParameter {
  * `<MInput`…), do Lucide e do `ref`, quando `setup` usa.
  */
 export function sfc(lucide: string[], template: string, setup: string[] = []): string {
-  const components = [...new Set([...template.matchAll(/<(M[A-Z]\w*)/g)].map(m => m[1]))].sort()
+  const components = [
+    ...new Set([
+      ...template.matchAll(/<(M[A-Z]\w*)/g),
+    ].map(m => m[1])),
+  ].sort()
   const imports: string[] = []
   if (setup.some(line => line.includes('ref(')))
     imports.push(`import { ref } from 'vue'`)
   if (components.length)
     imports.push(`import { ${components.join(', ')} } from '@grupo-medreview/membros-ui-web'`)
-  if (lucide.length)
-    imports.push(`import { ${[...new Set(lucide)].sort().join(', ')} } from 'lucide-vue-next'`)
-  const script = [...imports, ...(setup.length ? ['', ...setup] : [])].join('\n')
+  if (lucide.length) {
+    imports.push(`import { ${[
+      ...new Set(lucide),
+    ].sort().join(', ')} } from 'lucide-vue-next'`)
+  }
+  const script = [
+    ...imports,
+    ...(setup.length
+      ? ['', ...setup]
+      : []),
+  ].join('\n')
   const body = template.trim().split('\n').map(l => `  ${l}`).join('\n')
   return `<script setup lang="ts">\n${script}\n</script>\n\n<template>\n${body}\n</template>`
 }
@@ -44,8 +56,11 @@ export function sfc(lucide: string[], template: string, setup: string[] = []): s
 /** Escapa aspas para valores de atributo no snippet. */
 const attr = (value: string): string => value.replace(/"/g, '&quot;')
 
-const stringIcon = (value: unknown): string | undefined =>
-  typeof value === 'string' && value !== NO_ICON ? value : undefined
+function stringIcon(value: unknown): string | undefined {
+  return typeof value === 'string' && value !== NO_ICON
+    ? value
+    : undefined
+}
 
 /**
  * Gera `<MButton …>` a partir dos args (só o que difere do padrão).
@@ -64,7 +79,9 @@ export function buttonUsageFromArgs(
   if (args.size && args.size !== 'md')
     attrs.push(`size="${args.size}"`)
   const icon = iconName(args.icon)
-  const iconRight = args.iconOnly ? undefined : iconName(args.iconRight)
+  const iconRight = args.iconOnly
+    ? undefined
+    : iconName(args.iconRight)
   if (icon)
     attrs.push(`:icon="${icon}"`)
   if (iconRight)
@@ -93,10 +110,17 @@ export function inputUsageFromArgs(
   iconName: (value: unknown) => string | undefined = stringIcon,
 ): string {
   const attrs: string[] = ['v-model="valor"']
-  const type = typeof args.type === 'string' ? args.type : 'text'
+  const type = typeof args.type === 'string'
+    ? args.type
+    : 'text'
   if (type !== 'text')
     attrs.push(`type="${type}"`)
-  for (const [prop, name] of [['label', 'label'], ['placeholder', 'placeholder'], ['helperText', 'helper-text'], ['error', 'error']] as const) {
+  for (const [prop, name] of [
+    ['label', 'label'],
+    ['placeholder', 'placeholder'],
+    ['helperText', 'helper-text'],
+    ['error', 'error'],
+  ] as const) {
     if (typeof args[prop] === 'string' && args[prop])
       attrs.push(`${name}="${attr(args[prop] as string)}"`)
   }
@@ -104,7 +128,9 @@ export function inputUsageFromArgs(
     attrs.push(`status="${args.status}"`)
   if (args.disabled)
     attrs.push('disabled')
-  const icon = type === 'password' ? undefined : iconName(args.icon)
+  const icon = type === 'password'
+    ? undefined
+    : iconName(args.icon)
   if (icon)
     attrs.push(`:icon="${icon}"`)
   if (type === 'password') {
@@ -117,7 +143,9 @@ export function inputUsageFromArgs(
   }
   if (!args.label)
     attrs.push('aria-label="Descreva o campo"')
-  return sfc(icon ? [icon] : [], `<MInput ${attrs.join(' ')} />`, [`const valor = ref('')`])
+  return sfc(icon
+    ? [icon]
+    : [], `<MInput ${attrs.join(' ')} />`, [`const valor = ref('')`])
 }
 
 /** Gera `<MCheckbox …>` a partir dos args (só o que difere do padrão). */
@@ -143,7 +171,12 @@ export function selectUsageFromArgs(
   iconName: (value: unknown) => string | undefined = stringIcon,
 ): string {
   const attrs: string[] = ['v-model="perfil"', ':options="opcoes"']
-  for (const [prop, name] of [['label', 'label'], ['placeholder', 'placeholder'], ['helperText', 'helper-text'], ['error', 'error']] as const) {
+  for (const [prop, name] of [
+    ['label', 'label'],
+    ['placeholder', 'placeholder'],
+    ['helperText', 'helper-text'],
+    ['error', 'error'],
+  ] as const) {
     if (typeof args[prop] === 'string' && args[prop])
       attrs.push(`${name}="${attr(args[prop] as string)}"`)
   }
@@ -156,7 +189,9 @@ export function selectUsageFromArgs(
     attrs.push(`:icon="${icon}"`)
   if (!args.label)
     attrs.push('aria-label="Descreva o campo"')
-  return sfc(icon ? [icon] : [], `<MSelect ${attrs.join(' ')} />`, [
+  return sfc(icon
+    ? [icon]
+    : [], `<MSelect ${attrs.join(' ')} />`, [
     `const perfil = ref<string | null>(null)`,
     `const opcoes = [`,
     `  { value: 'estudante', label: 'Estudante' },`,

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { type Component, computed } from 'vue'
-import { useRouterLink } from '../../utils/routerLink'
+import type { Component } from 'vue'
 import type { LinkProps } from './types'
+import { computed } from 'vue'
+import { useRouterLink } from '../../utils/routerLink'
 
 const props = defineProps<LinkProps>()
 
@@ -22,8 +23,11 @@ const linkAttrs = computed<Record<string, unknown>>(() => {
   if (props.href)
     return { href: props.href }
   if (props.to) {
-    if (tag.value === 'a')
-      return typeof props.to === 'string' ? { href: props.to } : {}
+    if (tag.value === 'a') {
+      return typeof props.to === 'string'
+        ? { href: props.to }
+        : {}
+    }
     return { to: props.to }
   }
   return {}

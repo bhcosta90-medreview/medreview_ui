@@ -4,7 +4,9 @@ export type NodeState = 'checked' | 'partial' | 'unchecked'
 
 /** Ids das folhas de um item (o próprio id, se ele for folha), na ordem da árvore. */
 export function leafIds(item: CheckboxTreeItem): string[] {
-  return item.children?.length ? item.children.flatMap(leafIds) : [item.id]
+  return item.children?.length
+    ? item.children.flatMap(leafIds)
+    : [item.id]
 }
 
 /** Estado derivado: todas as folhas marcadas, algumas ou nenhuma. */
@@ -12,7 +14,9 @@ export function stateOf(leaves: string[], selected: ReadonlySet<string>): NodeSt
   const count = leaves.filter(id => selected.has(id)).length
   if (count === 0)
     return 'unchecked'
-  return count === leaves.length ? 'checked' : 'partial'
+  return count === leaves.length
+    ? 'checked'
+    : 'partial'
 }
 
 /**
@@ -30,5 +34,8 @@ export function toggleLeaves(current: string[], items: CheckboxTreeItem[], leave
   }
   const treeLeaves = items.flatMap(leafIds)
   const known = new Set(treeLeaves)
-  return [...treeLeaves.filter(id => selected.has(id)), ...current.filter(id => !known.has(id))]
+  return [
+    ...treeLeaves.filter(id => selected.has(id)),
+    ...current.filter(id => !known.has(id)),
+  ]
 }

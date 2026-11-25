@@ -15,9 +15,11 @@ function controlled(props: Record<string, unknown> = {}) {
   return w
 }
 
-describe('MCheckbox', () => {
+describe('mCheckbox', () => {
   it('é um checkbox nativo ligado ao rótulo', () => {
-    const w = mount(MCheckbox, { props: { label: 'Continuar conectado' } })
+    const w = mount(MCheckbox, {
+      props: { label: 'Continuar conectado' },
+    })
     const input = w.get('input')
     expect(input.attributes('type')).toBe('checkbox')
     expect(w.get('label').attributes('for')).toBe(input.attributes('id'))
@@ -25,14 +27,18 @@ describe('MCheckbox', () => {
   })
 
   it('usa as medidas do Figma: caixa 20, raio 4, gap 10', () => {
-    const w = mount(MCheckbox, { props: { label: 'x' } })
+    const w = mount(MCheckbox, {
+      props: { label: 'x' },
+    })
     expect(box(w).classes()).toEqual(expect.arrayContaining(['size-5', 'rounded', 'border']))
     expect(w.classes()).toContain('gap-2.5')
   })
 
   it('não depende da linha de base da caixa (não desloca ao marcar)', () => {
     // inline-flex alinha pela linha de base do 1º item; o ✓ mudaria essa linha.
-    expect(mount(MCheckbox, { props: { label: 'x' } }).classes()).toContain('align-middle')
+    expect(mount(MCheckbox, {
+      props: { label: 'x' },
+    }).classes()).toContain('align-middle')
   })
 
   it('alterna o v-model ao mudar', async () => {
@@ -65,7 +71,9 @@ describe('MCheckbox', () => {
   })
 
   it('desabilitado não alterna e usa o visual de desabilitado', () => {
-    const w = mount(MCheckbox, { props: { disabled: true, modelValue: true, label: 'x' } })
+    const w = mount(MCheckbox, {
+      props: { disabled: true, modelValue: true, label: 'x' },
+    })
     expect(w.get('input').attributes('disabled')).toBeDefined()
     expect(box(w).classes()).toContain('bg-[var(--checkbox-disabled-mark)]')
     expect(w.classes()).toContain('cursor-not-allowed')
@@ -74,7 +82,9 @@ describe('MCheckbox', () => {
 
   describe('indeterminate', () => {
     it('aplica a propriedade do DOM e o quadradinho', () => {
-      const w = mount(MCheckbox, { props: { indeterminate: true } })
+      const w = mount(MCheckbox, {
+        props: { indeterminate: true },
+      })
       expect((w.get('input').element as HTMLInputElement).indeterminate).toBe(true)
       expect(w.find('[data-testid="m-checkbox-dash"]').exists()).toBe(true)
       expect(w.find('[data-testid="m-checkbox-check"]').exists()).toBe(false)
@@ -103,7 +113,10 @@ describe('MCheckbox', () => {
   })
 
   it('repassa atributos ao input e class à raiz', () => {
-    const w = mount(MCheckbox, { attrs: { 'name': 'manter', 'aria-label': 'Manter conectado', 'class': 'mt-2' }, props: { value: 'sim' } })
+    const w = mount(MCheckbox, {
+      attrs: { 'name': 'manter', 'aria-label': 'Manter conectado', 'class': 'mt-2' },
+      props: { value: 'sim' },
+    })
     const input = w.get('input')
     expect(input.attributes('name')).toBe('manter')
     expect(input.attributes('aria-label')).toBe('Manter conectado')

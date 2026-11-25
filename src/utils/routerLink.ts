@@ -1,4 +1,5 @@
-import { type Component, getCurrentInstance } from 'vue'
+import type { Component } from 'vue'
+import { getCurrentInstance } from 'vue'
 
 /**
  * Componente de link de rota registrado no app (`NuxtLink` ou `RouterLink`),

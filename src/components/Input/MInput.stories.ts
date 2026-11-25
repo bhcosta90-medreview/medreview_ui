@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
+import type { Component } from 'vue'
 import { icons as lucideIcons, Mail, Search } from 'lucide-vue-next'
-import { type Component, markRaw, ref } from 'vue'
+import { markRaw, ref } from 'vue'
 import { inputUsageFromArgs, NO_ICON, sfc, USAGE_PARAM } from '../../../.storybook/usage'
 import MButton from '../Button/MButton.vue'
 import MCheckbox from '../Checkbox/MCheckbox.vue'
@@ -22,7 +23,14 @@ function iconName(value: unknown): string | undefined {
 }
 
 // Snippet de uso: vai para o "Show code" da Docs e para o painel "Como usar".
-const code = (value: string) => ({ docs: { source: { code: value } }, [USAGE_PARAM]: { code: value } })
+function code(value: string) {
+  return {
+    docs: {
+      source: { code: value },
+    },
+    [USAGE_PARAM]: { code: value },
+  }
+}
 
 const statuses = ['default', 'error', 'success'] as const
 
@@ -38,15 +46,31 @@ const meta = {
     },
   },
   argTypes: {
-    type: { control: 'inline-radio', options: ['text', 'email', 'password', 'tel', 'url', 'search'] },
+    type: {
+      control: 'inline-radio',
+      options: [
+        'text',
+        'email',
+        'password',
+        'tel',
+        'url',
+        'search',
+      ],
+    },
     status: { control: 'inline-radio', options: statuses },
-    passwordToggle: { control: 'inline-radio', options: ['icon', 'text'], description: 'Só em `type="password"`.' },
+    passwordToggle: {
+      control: 'inline-radio',
+      options: ['icon', 'text'],
+      description: 'Só em `type="password"`.',
+    },
     icon: {
       control: { type: 'select' as const },
       options: Object.keys(iconMapping),
       mapping: iconMapping,
       description: 'Ícone Lucide à direita (ex.: Mail, Search). Ignorado em password.',
-      table: { type: { summary: 'Component (Lucide)' } },
+      table: {
+        type: { summary: 'Component (Lucide)' },
+      },
     },
     modelValue: { control: false },
     id: { control: 'text' },
@@ -66,7 +90,10 @@ const meta = {
   },
   render: args => ({
     components: { MInput },
-    setup: () => ({ args, valor: ref('') }),
+    setup: () => ({
+      args,
+      valor: ref(''),
+    }),
     template: '<div class="max-w-sm"><MInput v-bind="args" v-model="valor" /></div>',
   }),
 } satisfies Meta<typeof MInput>
@@ -95,7 +122,10 @@ export const Estados: Story = {
 <MInput v-model="email" label="E-mail" helper-text="Não pode ser alterado" disabled :icon="Mail" />`, [`const email = ref('')`])),
   render: () => ({
     components: { MInput },
-    setup: () => ({ statuses, Mail: markRaw(Mail) }),
+    setup: () => ({
+      statuses,
+      Mail: markRaw(Mail),
+    }),
     template: `
       <div class="flex flex-col gap-6">
         <p class="text-sm opacity-70">Passe o mouse e clique nos campos para ver hover e selecionado.</p>
@@ -121,7 +151,11 @@ export const Senha: Story = {
 <MInput v-model="senha" type="password" label="Password" password-toggle="text" show-label="Show" hide-label="Hide" />`, [`const senha = ref('')`])),
   render: () => ({
     components: { MInput },
-    setup: () => ({ a: ref('abc123'), b: ref('abc123'), c: ref('abc123') }),
+    setup: () => ({
+      a: ref('abc123'),
+      b: ref('abc123'),
+      c: ref('abc123'),
+    }),
     template: `
       <div class="flex max-w-sm flex-col gap-6">
         <MInput v-model="a" type="password" label="Senha (olho)" />
@@ -138,7 +172,9 @@ export const ComIcone: Story = {
 <MInput v-model="busca" type="search" placeholder="Buscar aula" aria-label="Buscar aula" :icon="Search" />`, [`const busca = ref('')`])),
   render: () => ({
     components: { MInput },
-    setup: () => ({ Search: markRaw(Search) }),
+    setup: () => ({
+      Search: markRaw(Search),
+    }),
     template: '<div class="max-w-sm"><MInput type="search" placeholder="Buscar aula" aria-label="Buscar aula" :icon="Search" /></div>',
   }),
 }
@@ -154,7 +190,12 @@ export const ExemploLogin: Story = {
     <MLink to="/auth/password-reset">Esqueci minha senha</MLink>
   </div>
   <MButton kind="gradient" type="submit" block>ENTRAR</MButton>
-</form>`, [`const email = ref('')`, `const senha = ref('')`, `const manterConectado = ref(false)`, `const erroEmail = ref('')`])),
+</form>`, [
+    `const email = ref('')`,
+    `const senha = ref('')`,
+    `const manterConectado = ref(false)`,
+    `const erroEmail = ref('')`,
+  ])),
   render: () => ({
     components: { MInput, MCheckbox, MButton, MLink },
     setup: () => {

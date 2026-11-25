@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import type { CheckboxTreeProps } from './types'
 import { computed } from 'vue'
 import MCheckbox from '../Checkbox/MCheckbox.vue'
 import CheckboxTreeNode from './CheckboxTreeNode.vue'
 import { leafIds, stateOf, toggleLeaves } from './tree'
-import type { CheckboxTreeProps } from './types'
 
 // Fora do Figma: árvore de checkboxes (ex.: filtro área → especialidade → tema)
 // montada com o MCheckbox. Recuo de 34 px por nível (10 até o centro da caixa +
@@ -11,7 +11,9 @@ import type { CheckboxTreeProps } from './types'
 const props = withDefaults(defineProps<CheckboxTreeProps>(), { disabled: false })
 
 /** Ids das folhas marcadas. Os níveis acima são derivados (marcado/parcial). */
-const model = defineModel<string[]>({ default: () => [] })
+const model = defineModel<string[]>({
+  default: () => [],
+})
 
 const selected = computed<ReadonlySet<string>>(() => new Set(model.value))
 const allLeaves = computed<string[]>(() => props.items.flatMap(leafIds))

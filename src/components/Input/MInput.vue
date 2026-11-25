@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, useAttrs, useId } from 'vue'
 import type { InputProps, InputStatus } from './types'
+import { computed, ref, useAttrs, useId } from 'vue'
 
 defineOptions({ inheritAttrs: false })
 
@@ -30,13 +30,18 @@ const messageId = computed<string>(() => `${inputId.value}-message`)
 
 const isPassword = computed<boolean>(() => props.type === 'password')
 const revealed = ref(false)
-const nativeType = computed<string>(() => (isPassword.value && revealed.value ? 'text' : props.type))
+const nativeType = computed<string>(() => (isPassword.value && revealed.value
+  ? 'text'
+  : props.type))
 const toggleLabel = computed<string>(() => (revealed.value ? props.hideLabel : props.showLabel))
 
 const currentStatus = computed<InputStatus>(() => (props.error ? 'error' : props.status))
 const message = computed<string | undefined>(() => props.error || props.helperText || undefined)
 const describedBy = computed<string | undefined>(() => {
-  const ids = [attrs['aria-describedby'] as string | undefined, message.value ? messageId.value : undefined]
+  const ids = [
+    attrs['aria-describedby'] as string | undefined,
+    message.value ? messageId.value : undefined,
+  ]
   return ids.filter(Boolean).join(' ') || undefined
 })
 
@@ -109,7 +114,9 @@ const showIcon = computed<boolean>(() => !isPassword.value && !!props.icon)
         :class="disabled ? disabledText : 'text-[color:var(--input-toggle-text)] hover:underline'"
         data-testid="m-input-toggle"
         @click="revealed = !revealed"
-      >{{ toggleLabel }}</button>
+      >
+        {{ toggleLabel }}
+      </button>
 
       <button
         v-else-if="isPassword"
@@ -163,6 +170,8 @@ const showIcon = computed<boolean>(() => !isPassword.value && !!props.icon)
       :id="messageId"
       class="text-sm leading-[1.25]"
       :class="disabled ? disabledText : messageClasses[currentStatus]"
-    >{{ message }}</p>
+    >
+      {{ message }}
+    </p>
   </div>
 </template>

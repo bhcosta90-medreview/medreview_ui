@@ -1,7 +1,7 @@
+import type { CheckboxTreeItem } from './types'
 import { mount } from '@vue/test-utils'
 import MCheckboxTree from './MCheckboxTree.vue'
 import { leafIds, stateOf, toggleLeaves } from './tree'
-import type { CheckboxTreeItem } from './types'
 
 // 4 níveis contando o "todas": todas → área → especialidade → tema.
 const items: CheckboxTreeItem[] = [
@@ -9,31 +9,71 @@ const items: CheckboxTreeItem[] = [
     id: 'clinica',
     label: 'Clínica médica',
     children: [
-      { id: 'cardio', label: 'Cardiologia', children: [{ id: 'ic', label: 'Insuficiência cardíaca' }, { id: 'arritmias', label: 'Arritmias' }] },
-      { id: 'pneumo', label: 'Pneumologia', children: [{ id: 'asma', label: 'Asma' }, { id: 'dpoc', label: 'DPOC' }] },
+      {
+        id: 'cardio',
+        label: 'Cardiologia',
+        children: [
+          { id: 'ic', label: 'Insuficiência cardíaca' },
+          { id: 'arritmias', label: 'Arritmias' },
+        ],
+      },
+      {
+        id: 'pneumo',
+        label: 'Pneumologia',
+        children: [
+          { id: 'asma', label: 'Asma' },
+          { id: 'dpoc', label: 'DPOC' },
+        ],
+      },
     ],
   },
-  { id: 'pediatria', label: 'Pediatria', children: [{ id: 'neo', label: 'Neonatologia', children: [{ id: 'rn', label: 'Reanimação neonatal' }] }] },
+  {
+    id: 'pediatria',
+    label: 'Pediatria',
+    children: [
+      {
+        id: 'neo',
+        label: 'Neonatologia',
+        children: [
+          { id: 'rn', label: 'Reanimação neonatal' },
+        ],
+      },
+    ],
+  },
 ]
 
 function tree(modelValue: string[] = [], props: Record<string, unknown> = {}) {
   const w = mount(MCheckboxTree, {
-    props: { items, modelValue, 'onUpdate:modelValue': (v: string[]) => w.setProps({ modelValue: v }), ...props },
+    props: {
+      items,
+      modelValue,
+      'onUpdate:modelValue': (v: string[]) => w.setProps({ modelValue: v }),
+      ...props,
+    },
   })
   return w
 }
 
-const input = (w: ReturnType<typeof mount>, id: string) =>
-  w.get(`input[data-tree-id="${id}"]`).element as HTMLInputElement
+function input(w: ReturnType<typeof mount>, id: string) {
+  return w.get(`input[data-tree-id="${id}"]`).element as HTMLInputElement
+}
 
-const state = (w: ReturnType<typeof mount>, id: string) => {
+function state(w: ReturnType<typeof mount>, id: string) {
   const el = input(w, id)
-  return el.indeterminate ? 'partial' : el.checked ? 'checked' : 'unchecked'
+  return el.indeterminate
+    ? 'partial'
+    : el.checked ? 'checked' : 'unchecked'
 }
 
 describe('tree helpers', () => {
   it('leafIds devolve as folhas na ordem da árvore', () => {
-    expect(items.flatMap(leafIds)).toEqual(['ic', 'arritmias', 'asma', 'dpoc', 'rn'])
+    expect(items.flatMap(leafIds)).toEqual([
+      'ic',
+      'arritmias',
+      'asma',
+      'dpoc',
+      'rn',
+    ])
     expect(leafIds({ id: 'x', label: 'x' })).toEqual(['x'])
   })
 
@@ -49,12 +89,20 @@ describe('tree helpers', () => {
   })
 })
 
-describe('MCheckboxTree', () => {
+describe('mCheckboxTree', () => {
   it('renderiza todos os níveis como lista aninhada', () => {
     const w = tree()
     expect(w.findAll('label').map(l => l.text())).toEqual([
-      'Clínica médica', 'Cardiologia', 'Insuficiência cardíaca', 'Arritmias', 'Pneumologia', 'Asma', 'DPOC',
-      'Pediatria', 'Neonatologia', 'Reanimação neonatal',
+      'Clínica médica',
+      'Cardiologia',
+      'Insuficiência cardíaca',
+      'Arritmias',
+      'Pneumologia',
+      'Asma',
+      'DPOC',
+      'Pediatria',
+      'Neonatologia',
+      'Reanimação neonatal',
     ])
     expect(w.findAll('ul')).toHaveLength(6)
   })
@@ -71,7 +119,9 @@ describe('MCheckboxTree', () => {
   it('marcar uma folha emite os ids das folhas marcadas', async () => {
     const w = tree(['ic'])
     await w.get('input[data-tree-id="asma"]').setValue(true)
-    expect(w.emitted('update:modelValue')?.slice(-1)[0]).toEqual([['ic', 'asma']])
+    expect(w.emitted('update:modelValue')?.slice(-1)[0]).toEqual([
+      ['ic', 'asma'],
+    ])
   })
 
   it('marcar um nível marca todas as folhas abaixo dele', async () => {
@@ -101,7 +151,13 @@ describe('MCheckboxTree', () => {
     expect(w.findAll('label')[0].text()).toBe('Todas as áreas')
     expect(state(w, '__all__')).toBe('partial')
     await w.get('input[data-tree-id="__all__"]').setValue(true)
-    expect(w.props('modelValue')).toEqual(['ic', 'arritmias', 'asma', 'dpoc', 'rn'])
+    expect(w.props('modelValue')).toEqual([
+      'ic',
+      'arritmias',
+      'asma',
+      'dpoc',
+      'rn',
+    ])
     expect(state(w, '__all__')).toBe('checked')
     await w.get('input[data-tree-id="__all__"]').setValue(false)
     expect(w.props('modelValue')).toEqual([])

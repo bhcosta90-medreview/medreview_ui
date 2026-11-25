@@ -1,8 +1,9 @@
 {
   "name": "@grupo-medreview/membros-ui-web",
-  "version": "0.1.0",
-  "description": "Design system da área de membros (Vue 3 + TypeScript + Tailwind)",
   "type": "module",
+  "version": "0.1.0",
+  "packageManager": "pnpm@8.15.9",
+  "description": "Design system da área de membros (Vue 3 + TypeScript + Tailwind)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/grupo-medreview/system-designer-membros.git"
@@ -10,13 +11,9 @@
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
-  "packageManager": "pnpm@8.15.9",
-  "files": [
-    "dist"
+  "sideEffects": [
+    "*.css"
   ],
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -30,8 +27,11 @@
     },
     "./themes.css": "./dist/themes.css"
   },
-  "sideEffects": [
-    "*.css"
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
   ],
   "scripts": {
     "tokens": "tsx scripts/build-theme-css.ts",

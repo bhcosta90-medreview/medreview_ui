@@ -4,9 +4,14 @@ import MInput from './MInput.vue'
 
 const box = (w: ReturnType<typeof mount>) => w.get('[data-testid="m-input-box"]')
 
-describe('MInput', () => {
+describe('mInput', () => {
   it('lê e escreve o v-model', async () => {
-    const w = mount(MInput, { props: { 'modelValue': 'a@b.com', 'onUpdate:modelValue': (v: string) => w.setProps({ modelValue: v }) } })
+    const w = mount(MInput, {
+      props: {
+        'modelValue': 'a@b.com',
+        'onUpdate:modelValue': (v: string) => w.setProps({ modelValue: v }),
+      },
+    })
     const input = w.get('input')
     expect(input.element.value).toBe('a@b.com')
     await input.setValue('novo@b.com')
@@ -16,12 +21,20 @@ describe('MInput', () => {
 
   it('usa as medidas do Figma: altura 44, raio 14, padding 16, gap 10', () => {
     const classes = box(mount(MInput)).classes()
-    for (const cls of ['h-11', 'rounded-[14px]', 'px-4', 'gap-2.5', 'border'])
+    for (const cls of [
+      'h-11',
+      'rounded-[14px]',
+      'px-4',
+      'gap-2.5',
+      'border',
+    ])
       expect(classes, cls).toContain(cls)
   })
 
   it('liga o rótulo ao campo pelo id', () => {
-    const w = mount(MInput, { props: { label: 'E-mail' } })
+    const w = mount(MInput, {
+      props: { label: 'E-mail' },
+    })
     const id = w.get('input').attributes('id')
     expect(id).toBeTruthy()
     expect(w.get('label').attributes('for')).toBe(id)
@@ -29,13 +42,17 @@ describe('MInput', () => {
   })
 
   it('usa o id informado', () => {
-    const w = mount(MInput, { props: { id: 'email', label: 'E-mail' } })
+    const w = mount(MInput, {
+      props: { id: 'email', label: 'E-mail' },
+    })
     expect(w.get('input').attributes('id')).toBe('email')
     expect(w.get('label').attributes('for')).toBe('email')
   })
 
   it('mostra o texto de ajuda ligado por aria-describedby', () => {
-    const w = mount(MInput, { props: { helperText: 'Use o e-mail da compra' } })
+    const w = mount(MInput, {
+      props: { helperText: 'Use o e-mail da compra' },
+    })
     const p = w.get('p')
     expect(p.text()).toBe('Use o e-mail da compra')
     expect(w.get('input').attributes('aria-describedby')).toBe(p.attributes('id'))
@@ -49,7 +66,9 @@ describe('MInput', () => {
   })
 
   it('erro substitui o texto de ajuda, pinta de erro e marca aria-invalid', () => {
-    const w = mount(MInput, { props: { helperText: 'Ajuda', error: 'Informe o e-mail' } })
+    const w = mount(MInput, {
+      props: { helperText: 'Ajuda', error: 'Informe o e-mail' },
+    })
     expect(w.get('p').text()).toBe('Informe o e-mail')
     expect(w.get('p').classes()).toContain('text-[color:var(--input-error-text)]')
     expect(box(w).classes()).toContain('border-[color:var(--input-error)]')
@@ -57,12 +76,16 @@ describe('MInput', () => {
   })
 
   it('status="error" sem mensagem também marca aria-invalid', () => {
-    const w = mount(MInput, { props: { status: 'error' } })
+    const w = mount(MInput, {
+      props: { status: 'error' },
+    })
     expect(w.get('input').attributes('aria-invalid')).toBe('true')
   })
 
   it('status="success" pinta borda, ícone e ajuda de sucesso', () => {
-    const w = mount(MInput, { props: { status: 'success', helperText: 'Ok', icon: Mail } })
+    const w = mount(MInput, {
+      props: { status: 'success', helperText: 'Ok', icon: Mail },
+    })
     expect(box(w).classes()).toContain('border-[color:var(--input-success)]')
     expect(w.get('[data-testid="m-input-icon"]').classes()).toContain('text-[color:var(--input-success)]')
     expect(w.get('p').classes()).toContain('text-[color:var(--input-success-text)]')
@@ -76,7 +99,9 @@ describe('MInput', () => {
   })
 
   it('desabilitado: input disabled e visual de desabilitado, mesmo com erro', () => {
-    const w = mount(MInput, { props: { disabled: true, error: 'Erro', label: 'E-mail' } })
+    const w = mount(MInput, {
+      props: { disabled: true, error: 'Erro', label: 'E-mail' },
+    })
     expect(w.get('input').attributes('disabled')).toBeDefined()
     expect(box(w).classes()).toContain('bg-[var(--input-disabled-bg)]')
     expect(box(w).classes()).not.toContain('border-[color:var(--input-error)]')
@@ -85,7 +110,16 @@ describe('MInput', () => {
   })
 
   it('repassa atributos nativos ao input e class à raiz', () => {
-    const w = mount(MInput, { attrs: { 'name': 'username', 'autocomplete': 'username', 'required': '', 'class': 'mb-4', 'aria-describedby': 'externo' }, props: { helperText: 'Ajuda' } })
+    const w = mount(MInput, {
+      attrs: {
+        'name': 'username',
+        'autocomplete': 'username',
+        'required': '',
+        'class': 'mb-4',
+        'aria-describedby': 'externo',
+      },
+      props: { helperText: 'Ajuda' },
+    })
     const input = w.get('input')
     expect(input.attributes('name')).toBe('username')
     expect(input.attributes('autocomplete')).toBe('username')
@@ -96,13 +130,17 @@ describe('MInput', () => {
   })
 
   it('renderiza o ícone da direita', () => {
-    const w = mount(MInput, { props: { icon: Mail } })
+    const w = mount(MInput, {
+      props: { icon: Mail },
+    })
     expect(w.get('[data-testid="m-input-icon"]').find('svg').exists()).toBe(true)
   })
 
   describe('type="password"', () => {
     it('começa oculto e o olho alterna sem mudar o valor', async () => {
-      const w = mount(MInput, { props: { type: 'password', modelValue: 'abc123' } })
+      const w = mount(MInput, {
+        props: { type: 'password', modelValue: 'abc123' },
+      })
       const input = w.get('input')
       const toggle = w.get('[data-testid="m-input-toggle"]')
       expect(input.attributes('type')).toBe('password')
@@ -121,7 +159,9 @@ describe('MInput', () => {
     })
 
     it('formato texto mostra "Mostrar"/"Esconder"', async () => {
-      const w = mount(MInput, { props: { type: 'password', passwordToggle: 'text' } })
+      const w = mount(MInput, {
+        props: { type: 'password', passwordToggle: 'text' },
+      })
       const toggle = w.get('[data-testid="m-input-toggle"]')
       expect(toggle.text()).toBe('Mostrar')
       expect(toggle.find('svg').exists()).toBe(false)
@@ -132,7 +172,14 @@ describe('MInput', () => {
     })
 
     it('aceita textos customizados', async () => {
-      const w = mount(MInput, { props: { type: 'password', passwordToggle: 'text', showLabel: 'Show', hideLabel: 'Hide' } })
+      const w = mount(MInput, {
+        props: {
+          type: 'password',
+          passwordToggle: 'text',
+          showLabel: 'Show',
+          hideLabel: 'Hide',
+        },
+      })
       const toggle = w.get('[data-testid="m-input-toggle"]')
       expect(toggle.text()).toBe('Show')
       await toggle.trigger('click')
@@ -140,13 +187,17 @@ describe('MInput', () => {
     })
 
     it('ignora a prop icon', () => {
-      const w = mount(MInput, { props: { type: 'password', icon: Mail } })
+      const w = mount(MInput, {
+        props: { type: 'password', icon: Mail },
+      })
       expect(w.find('[data-testid="m-input-icon"]').exists()).toBe(false)
       expect(w.findAll('[data-testid="m-input-toggle"]')).toHaveLength(1)
     })
 
     it('desabilitado desabilita também o botão', () => {
-      const w = mount(MInput, { props: { type: 'password', disabled: true } })
+      const w = mount(MInput, {
+        props: { type: 'password', disabled: true },
+      })
       expect(w.get('[data-testid="m-input-toggle"]').attributes('disabled')).toBeDefined()
     })
   })

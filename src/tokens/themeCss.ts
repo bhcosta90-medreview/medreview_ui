@@ -1,4 +1,5 @@
-import { defaultMode, defaultVertical, modes, themeVars, verticals, type ThemeMode, type Vertical } from './palette'
+import type { ThemeMode, Vertical } from './palette'
+import { defaultMode, defaultVertical, modes, themeVars, verticals } from './palette'
 
 function declarations(vertical: Vertical, mode: ThemeMode): string {
   return Object.entries(themeVars(vertical, mode))

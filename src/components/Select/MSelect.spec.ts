@@ -34,11 +34,17 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-describe('MSelect', () => {
+describe('mSelect', () => {
   describe('caixa', () => {
     it('usa as medidas do Figma: altura 44, raio 14, padding 16, gap 10', () => {
       const classes = box(mountSelect()).classes()
-      for (const cls of ['h-11', 'rounded-[14px]', 'px-4', 'gap-2.5', 'border'])
+      for (const cls of [
+        'h-11',
+        'rounded-[14px]',
+        'px-4',
+        'gap-2.5',
+        'border',
+      ])
         expect(classes, cls).toContain(cls)
     })
 
@@ -69,7 +75,9 @@ describe('MSelect', () => {
     })
 
     it('renderiza o ícone da esquerda e o chevron', () => {
-      const w = mountSelect({ icon: markRaw(User) })
+      const w = mountSelect({
+        icon: markRaw(User),
+      })
       expect(w.get('[data-testid="m-select-icon"]').find('svg').exists()).toBe(true)
       expect(w.get('[data-testid="m-select-chevron"]').find('svg').exists()).toBe(true)
     })
@@ -98,7 +106,12 @@ describe('MSelect', () => {
     })
 
     it('repassa atributos ao combobox e class/style à raiz', () => {
-      const w = mountSelect({}, { 'aria-label': 'Perfil', 'name': 'perfil', 'class': 'mb-4', 'style': 'width: 10px;' })
+      const w = mountSelect({}, {
+        'aria-label': 'Perfil',
+        'name': 'perfil',
+        'class': 'mb-4',
+        'style': 'width: 10px;',
+      })
       expect(combobox(w).attributes('aria-label')).toBe('Perfil')
       expect(combobox(w).attributes('name')).toBe('perfil')
       expect(combobox(w).classes()).not.toContain('mb-4')
@@ -115,7 +128,12 @@ describe('MSelect', () => {
       await combobox(w).trigger('click')
       expect(listbox(w).exists()).toBe(true)
       expect(combobox(w).attributes('aria-expanded')).toBe('true')
-      expect(optionEls(w).map(o => o.text())).toEqual(['Estudante', 'Residente', 'Especialista', 'Outro'])
+      expect(optionEls(w).map(o => o.text())).toEqual([
+        'Estudante',
+        'Residente',
+        'Especialista',
+        'Outro',
+      ])
       await combobox(w).trigger('click')
       expect(listbox(w).exists()).toBe(false)
     })
@@ -162,10 +180,26 @@ describe('MSelect', () => {
       const w = mountSelect()
       await combobox(w).trigger('click')
       const classes = listbox(w).classes()
-      for (const cls of ['absolute', 'top-full', 'rounded-2xl', 'p-1', 'border', 'max-h-[308px]', 'overflow-y-auto', 'bg-[var(--select-menu-bg)]', '[box-shadow:var(--select-menu-shadow)]'])
+      for (const cls of [
+        'absolute',
+        'top-full',
+        'rounded-2xl',
+        'p-1',
+        'border',
+        'max-h-[308px]',
+        'overflow-y-auto',
+        'bg-[var(--select-menu-bg)]',
+        '[box-shadow:var(--select-menu-shadow)]',
+      ])
         expect(classes, cls).toContain(cls)
       const item = optionEls(w)[0].classes()
-      for (const cls of ['h-12', 'gap-2', 'pl-2', 'pr-6', 'rounded-md'])
+      for (const cls of [
+        'h-12',
+        'gap-2',
+        'pl-2',
+        'pr-6',
+        'rounded-md',
+      ])
         expect(item, cls).toContain(cls)
     })
 
@@ -185,8 +219,12 @@ describe('MSelect', () => {
       const w = mountSelect()
       await combobox(w).trigger('click')
       await optionEls(w)[2].trigger('click')
-      expect(w.emitted('update:modelValue')).toEqual([['esp']])
-      expect(w.emitted('change')).toEqual([[options[2]]])
+      expect(w.emitted('update:modelValue')).toEqual([
+        ['esp'],
+      ])
+      expect(w.emitted('change')).toEqual([
+        [options[2]],
+      ])
       expect(listbox(w).exists()).toBe(false)
       expect(w.get('[data-testid="m-select-value"]').text()).toBe('Especialista')
     })
@@ -220,8 +258,12 @@ describe('MSelect', () => {
       expect(active()).toBe(idOf(0))
       await cb.trigger('keydown', { key: 'End' })
       await cb.trigger('keydown', { key: 'Enter' })
-      expect(w.emitted('update:modelValue')).toEqual([[4]])
-      expect(w.emitted('change')).toEqual([[options[3]]])
+      expect(w.emitted('update:modelValue')).toEqual([
+        [4],
+      ])
+      expect(w.emitted('change')).toEqual([
+        [options[3]],
+      ])
       expect(listbox(w).exists()).toBe(false)
     })
 
@@ -240,7 +282,15 @@ describe('MSelect', () => {
     })
 
     it('renderiza o ícone da opção', async () => {
-      const w = mountSelect({ options: [{ value: 1, label: 'E-mail', icon: markRaw(Mail) }] })
+      const w = mountSelect({
+        options: [
+          {
+            value: 1,
+            label: 'E-mail',
+            icon: markRaw(Mail),
+          },
+        ],
+      })
       await combobox(w).trigger('click')
       expect(optionEls(w)[0].find('svg').exists()).toBe(true)
     })
@@ -275,7 +325,9 @@ describe('MSelect', () => {
       vi.advanceTimersByTime(299)
       expect(w.emitted('search')).toBeUndefined()
       vi.advanceTimersByTime(1)
-      expect(w.emitted('search')).toEqual([['espe']])
+      expect(w.emitted('search')).toEqual([
+        ['espe'],
+      ])
     })
 
     it('mantém o rótulo da opção escolhida quando as options mudam', async () => {
@@ -283,7 +335,11 @@ describe('MSelect', () => {
       const input = w.get('input[role="combobox"]')
       await input.trigger('click')
       await optionEls(w)[0].trigger('click')
-      await w.setProps({ options: [{ value: 'x', label: 'Outra instituição' }] })
+      await w.setProps({
+        options: [
+          { value: 'x', label: 'Outra instituição' },
+        ],
+      })
       expect((input.element as HTMLInputElement).value).toBe('Estudante')
     })
 
@@ -299,7 +355,13 @@ describe('MSelect', () => {
     })
 
     it('aceita textos customizados', async () => {
-      const w = mountSelect({ searchable: true, options: [], noResultsText: 'Nada', loading: true, loadingText: 'Buscando' })
+      const w = mountSelect({
+        searchable: true,
+        options: [],
+        noResultsText: 'Nada',
+        loading: true,
+        loadingText: 'Buscando',
+      })
       await w.get('input[role="combobox"]').trigger('click')
       expect(w.find('[data-testid="m-select-empty"]').exists()).toBe(false)
       expect(w.get('[data-testid="m-select-loading"]').text()).toBe('Buscando')

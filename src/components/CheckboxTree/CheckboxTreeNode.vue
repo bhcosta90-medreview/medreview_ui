@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import type { CheckboxTreeItem } from './types'
 // Nó interno do MCheckboxTree (não exportado): o checkbox do item e, abaixo,
 // os filhos, recursivamente.
 import { computed } from 'vue'
 import MCheckbox from '../Checkbox/MCheckbox.vue'
 import { leafIds, stateOf } from './tree'
-import type { CheckboxTreeItem } from './types'
 
 const props = defineProps<{
   item: CheckboxTreeItem
