@@ -2,6 +2,8 @@
 
 Design system da área de membros (MedMembers): componentes Vue 3 + TypeScript estilizados com Tailwind 3, com temas por vertical (r1, anestreview, oftreview, vascreview, ortopreview) × modo (dark/light), documentados no Storybook.
 
+Storybook publicado (última versão): https://grupo-medreview.github.io/system-designer-membros/
+
 ## Desenvolvimento
 
 ```bash

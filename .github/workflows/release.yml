@@ -3,7 +3,8 @@ name: Release
 # A cada push na main (merge de PR ou merge local enviado), valida o código e,
 # se passar, cria a próxima versão: atualiza o package.json, commita
 # "chore(release): X.Y.Z [skip ci]" e cria a tag X.Y.Z nesse commit. Depois
-# publica essa versão no GitHub Packages da org grupo-medreview.
+# publica essa versão no GitHub Packages da org grupo-medreview e o Storybook
+# no GitHub Pages.
 # Tag sem prefixo (ex.: 1.3.0). Regra de versão em scripts/next-version.sh.
 
 on:
@@ -180,3 +181,56 @@ jobs:
           # O checkout é da tag (HEAD destacado), por isso --no-git-checks.
           pnpm publish --no-git-checks
           echo "### Pacote publicado: \`@grupo-medreview/membros-ui-web@$VERSION\`" >> "$GITHUB_STEP_SUMMARY"
+
+  storybook:
+    # Publica o Storybook da versão criada no GitHub Pages (público):
+    # https://grupo-medreview.github.io/system-designer-membros/
+    # Depende do release, então só roda se typecheck, testes e build passaram;
+    # se falharem, o site continua na última versão boa. Roda em paralelo ao
+    # publish e pode ser reexecutado sozinho. Exige, uma vez, Settings → Pages →
+    # Source: GitHub Actions.
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    # Dois releases seguidos não cancelam um deploy no meio.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release.outputs.version }}
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Já roda o pnpm tokens (themes.css) antes do build.
+      - name: Build do Storybook
+        run: pnpm build-storybook
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: storybook-static
+
+      - name: Publica no GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Resumo
+        env:
+          URL: ${{ steps.deploy.outputs.page_url }}
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          echo "### Storybook publicado (\`$VERSION\`): $URL" >> "$GITHUB_STEP_SUMMARY"
