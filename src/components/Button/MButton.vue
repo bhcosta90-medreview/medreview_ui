@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { type Component, computed, getCurrentInstance, type Slots, useSlots } from 'vue'
+import { type Component, computed, type Slots, useSlots } from 'vue'
+import { useRouterLink } from '../../utils/routerLink'
 import type { ButtonColor, ButtonKind, ButtonProps } from './types'
 
 const props = withDefaults(defineProps<ButtonProps>(), {
@@ -67,11 +68,7 @@ const paddingClasses = computed(() => {
 // `to` usa NuxtLink/RouterLink se estiverem registrados (o pacote não depende de
 // vue-router). Link inativo (disabled/loading) vira <a> sem href: <a> não tem
 // `disabled`, então usamos aria-disabled e tiramos do Tab.
-const instance = getCurrentInstance()
-function routerLink(): Component | undefined {
-  const registered = instance?.appContext.components ?? {}
-  return (registered.NuxtLink ?? registered.RouterLink) as Component | undefined
-}
+const routerLink = useRouterLink()
 
 const isLink = computed<boolean>(() => !!(props.href || props.to || props.as))
 
