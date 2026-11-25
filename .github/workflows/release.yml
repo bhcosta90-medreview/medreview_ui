@@ -27,6 +27,7 @@ jobs:
         with:
           fetch-depth: 0 # tags, para comparar com a última versão
       - uses: ./.github/actions/setup
+      - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
       - name: Testes dos scripts de release
