@@ -19,7 +19,7 @@ const props = withDefaults(defineProps<SelectProps>(), {
 const emit = defineEmits<{
   change: [option: SelectOption | null]
   search: [term: string]
-  'load-more': []
+  loadMore: []
 }>()
 
 const model = defineModel<SelectValue | null>({ default: null })
@@ -224,7 +224,7 @@ function onScroll() {
     return
   if (el.scrollTop + el.clientHeight >= el.scrollHeight - LOAD_MORE_THRESHOLD) {
     loadMoreAt = props.options.length
-    emit('load-more')
+    emit('loadMore')
   }
 }
 

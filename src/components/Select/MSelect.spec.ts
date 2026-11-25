@@ -330,14 +330,14 @@ describe('MSelect', () => {
       const w = mountSelect({ hasMore: true })
       await combobox(w).trigger('click')
       scrollToEnd(listbox(w).element as HTMLElement)
-      expect(w.emitted('load-more')).toHaveLength(1)
+      expect(w.emitted('loadMore')).toHaveLength(1)
     })
 
     it('não emite longe do fim', async () => {
       const w = mountSelect({ hasMore: true })
       await combobox(w).trigger('click')
       scrollToEnd(listbox(w).element as HTMLElement, { scrollTop: 0 })
-      expect(w.emitted('load-more')).toBeUndefined()
+      expect(w.emitted('loadMore')).toBeUndefined()
     })
 
     it('não emite sem hasMore nem durante o carregamento', async () => {
@@ -346,7 +346,7 @@ describe('MSelect', () => {
       scrollToEnd(listbox(w).element as HTMLElement)
       await w.setProps({ hasMore: true, loading: true })
       scrollToEnd(listbox(w).element as HTMLElement)
-      expect(w.emitted('load-more')).toBeUndefined()
+      expect(w.emitted('loadMore')).toBeUndefined()
     })
   })
 })
