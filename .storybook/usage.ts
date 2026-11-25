@@ -33,7 +33,7 @@ export function sfc(lucide: string[], template: string, setup: string[] = []): s
   if (setup.some(line => line.includes('ref(')))
     imports.push(`import { ref } from 'vue'`)
   if (components.length)
-    imports.push(`import { ${components.join(', ')} } from '@medreview/membros-ui-web'`)
+    imports.push(`import { ${components.join(', ')} } from '@grupo-medreview/membros-ui-web'`)
   if (lucide.length)
     imports.push(`import { ${[...new Set(lucide)].sort().join(', ')} } from 'lucide-vue-next'`)
   const script = [...imports, ...(setup.length ? ['', ...setup] : [])].join('\n')

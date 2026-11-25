@@ -1,4 +1,4 @@
-# @medreview/membros-ui-web
+# @grupo-medreview/membros-ui-web
 
 Design system da área de membros (MedMembers): componentes Vue 3 + TypeScript estilizados com Tailwind 3, com temas por vertical (r1, anestreview, oftreview, vascreview, ortopreview) × modo (dark/light), documentados no Storybook.
 
@@ -12,22 +12,38 @@ pnpm typecheck
 pnpm build            # gera dist/ (lib + preset + themes.css)
 ```
 
+## Instalação (consumidor)
+
+O pacote é privado e publicado no GitHub Packages da org `grupo-medreview` a cada merge na `main` (versão automática: `hotfix/*`/`bugfix/*` sobem o patch, as demais branches sobem o minor).
+
+```ini
+# .npmrc do projeto consumidor
+@grupo-medreview:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NPM_TOKEN}
+```
+
+`NPM_TOKEN` é um PAT clássico com `read:packages` de alguém com acesso à org `grupo-medreview` (variável de ambiente, nunca no arquivo).
+
+```bash
+pnpm add @grupo-medreview/membros-ui-web
+```
+
 ## Uso (consumidor)
 
 ```js
 // tailwind.config.js
 module.exports = {
-  presets: [require('@medreview/membros-ui-web/tailwind-preset').default],
+  presets: [require('@grupo-medreview/membros-ui-web/tailwind-preset').default],
   content: [
     // ...
-    './node_modules/@medreview/membros-ui-web/dist/**/*.{js,cjs}',
+    './node_modules/@grupo-medreview/membros-ui-web/dist/**/*.{js,cjs}',
   ],
 }
 ```
 
 ```ts
-import '@medreview/membros-ui-web/themes.css'
-import { MButton, MCheckbox, MCheckboxTree, MInput, MLink } from '@medreview/membros-ui-web'
+import '@grupo-medreview/membros-ui-web/themes.css'
+import { MButton, MCheckbox, MCheckboxTree, MInput, MLink } from '@grupo-medreview/membros-ui-web'
 ```
 
 ```vue
