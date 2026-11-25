@@ -10,16 +10,12 @@
 # - Qualquer outra branch, ou branch vazia: incrementa o minor e zera o patch.
 #
 # Imprime a versão sem o "v". A variável TAGS (uma por linha) substitui a
-# leitura do git, para os testes.
+# leitura do git, para os testes (repassada ao latest-tag.sh).
 set -euo pipefail
 
 branch="${1:-}"
-tags="${TAGS-$(git tag -l)}"
-
-latest="$(printf '%s\n' "$tags" \
-  | sed -nE 's/^v?(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/\1.\2.\3/p' \
-  | sort -t. -k1,1n -k2,2n -k3,3n \
-  | tail -n1)"
+latest="$(bash "$(dirname "$0")/latest-tag.sh")"
+latest="${latest#v}"
 latest="${latest:-0.0.0}"
 
 IFS=. read -r major minor patch <<<"$latest"

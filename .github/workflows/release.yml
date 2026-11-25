@@ -1,10 +1,11 @@
 name: Release
 
-# A cada push na main (merge de PR ou merge local enviado), valida o código e,
-# se passar, cria a próxima versão: atualiza o package.json, commita
-# "chore(release): X.Y.Z [skip ci]" e cria a tag X.Y.Z nesse commit. Depois
-# publica essa versão no GitHub Packages da org grupo-medreview e o Storybook
-# no GitHub Pages.
+# A cada push na main (merge de PR ou merge local enviado), valida o código.
+# Se passar e o pacote mudou desde a última tag (scripts/package-changed.sh),
+# cria a próxima versão: atualiza o package.json, commita
+# "chore(release): X.Y.Z [skip ci]" e cria a tag X.Y.Z nesse commit, e publica
+# essa versão no GitHub Packages da org grupo-medreview. O Storybook vai para o
+# GitHub Pages sempre que a validação passar, com ou sem versão nova.
 # Tag sem prefixo (ex.: 1.3.0). Regra de versão em scripts/next-version.sh.
 
 on:
@@ -23,8 +24,13 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      package-changed: ${{ steps.changes.outputs.package-changed }}
     steps:
+      # Histórico completo e tags, para comparar com a última versão.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: pnpm/action-setup@v4
 
@@ -41,16 +47,34 @@ jobs:
       - name: Testes
         run: pnpm test
 
-      - name: Testes do script de versão
-        run: bash scripts/next-version.test.sh
+      - name: Testes dos scripts de versão
+        run: |
+          bash scripts/next-version.test.sh
+          bash scripts/package-changed.test.sh
 
       # Garante que a lib empacota antes de criar a tag; senão haveria versão
       # sem pacote publicado.
       - name: Build
         run: pnpm build
 
+      # Só sai versão nova se mudou algo que entra no pacote (src/ sem stories
+      # e testes, package.json, lockfile, configs de build). Docs, CI, stories e
+      # testes não geram versão.
+      - name: O pacote mudou?
+        id: changes
+        run: |
+          changed="$(bash scripts/package-changed.sh)"
+          tag="$(bash scripts/latest-tag.sh)"
+          echo "package-changed=$changed" >> "$GITHUB_OUTPUT"
+          if [ "$changed" = true ]; then
+            echo "### Pacote mudou desde \`${tag:-nenhuma tag}\`: versão nova" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Pacote igual à \`$tag\`: sem versão nova" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   release:
     needs: verify
+    if: needs.verify.outputs.package-changed == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -183,13 +207,19 @@ jobs:
           echo "### Pacote publicado: \`@grupo-medreview/membros-ui-web@$VERSION\`" >> "$GITHUB_STEP_SUMMARY"
 
   storybook:
-    # Publica o Storybook da versão criada no GitHub Pages (público):
+    # Publica o Storybook no GitHub Pages (público):
     # https://grupo-medreview.github.io/system-designer-membros/
-    # Depende do release, então só roda se typecheck, testes e build passaram;
-    # se falharem, o site continua na última versão boa. Roda em paralelo ao
-    # publish e pode ser reexecutado sozinho. Exige, uma vez, Settings → Pages →
-    # Source: GitHub Actions.
-    needs: release
+    # Roda sempre que o verify passa, com ou sem versão nova (mudança só em
+    # story também atualiza o site). Se houve release, publica a partir da tag;
+    # senão, do commit do push. Se o verify ou o release falharem, não roda e o
+    # site continua na última versão boa. Pode ser reexecutado sozinho. Exige,
+    # uma vez, Settings → Pages → Source: GitHub Actions.
+    needs: [verify, release]
+    # always() porque o release pode ter sido pulado (pacote sem mudança).
+    if: >-
+      always()
+      && needs.verify.result == 'success'
+      && (needs.release.result == 'success' || needs.release.result == 'skipped')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -205,7 +235,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ needs.release.outputs.version }}
+          ref: ${{ needs.release.outputs.version || github.sha }}
 
       - uses: pnpm/action-setup@v4
 
@@ -231,6 +261,6 @@ jobs:
       - name: Resumo
         env:
           URL: ${{ steps.deploy.outputs.page_url }}
-          VERSION: ${{ needs.release.outputs.version }}
+          REF: ${{ needs.release.outputs.version || github.sha }}
         run: |
-          echo "### Storybook publicado (\`$VERSION\`): $URL" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Storybook publicado (\`$REF\`): $URL" >> "$GITHUB_STEP_SUMMARY"
