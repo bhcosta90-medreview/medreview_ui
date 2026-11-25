@@ -3,7 +3,7 @@
 import { createElement as h } from 'react'
 import { AddonPanel, SyntaxHighlighter } from 'storybook/internal/components'
 import { addons, types, useArgs, useParameter } from 'storybook/internal/manager-api'
-import { buttonUsageFromArgs, USAGE_PARAM, type UsageParameter } from './usage'
+import { USAGE_PARAM, type UsageParameter, usageFromArgs } from './usage'
 
 const ADDON_ID = 'medreview/usage'
 const PANEL_ID = `${ADDON_ID}/panel`
@@ -11,7 +11,7 @@ const PANEL_ID = `${ADDON_ID}/panel`
 function UsagePanel() {
   const usage = useParameter<UsageParameter | undefined>(USAGE_PARAM, undefined)
   const [args] = useArgs()
-  const code = usage?.fromArgs ? buttonUsageFromArgs(args) : usage?.code
+  const code = usage?.fromArgs ? usageFromArgs(usage.fromArgs, args) : usage?.code
 
   if (!code)
     return h('div', { style: { padding: 16, opacity: 0.7 } }, 'Esta story não tem exemplo de uso.')
