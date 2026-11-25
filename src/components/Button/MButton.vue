@@ -1,0 +1,158 @@
+<script setup lang="ts">
+import { type Component, computed, getCurrentInstance, type Slots, useSlots } from 'vue'
+import type { ButtonColor, ButtonKind, ButtonProps } from './types'
+
+const props = withDefaults(defineProps<ButtonProps>(), {
+  kind: 'primary',
+  color: 'primary',
+  disabled: false,
+  loading: false,
+  block: false,
+  iconOnly: false,
+  type: 'button',
+})
+
+const emit = defineEmits<{ click: [event: MouseEvent] }>()
+const slots: Slots = useSlots()
+
+// Valores do Figma (página "-- Buttons"): altura 40, gap 6, padding 14
+// (12 do lado do ícone), raio 10, Exo 2 SemiBold 16, ícone 20.
+// Classes escritas por extenso para o Tailwind do consumidor encontrá-las no
+// dist. Hover/pressed usam a variante `interactive:` do preset (não :disabled e
+// não aria-disabled), que vale para <button> e <a> e ignora disabled/loading.
+const kindColorClasses: Record<Exclude<ButtonKind, 'gradient'>, Record<ButtonColor, string>> = {
+  primary: {
+    primary: 'border-transparent bg-[var(--btn-primary-bg)] text-[color:var(--btn-on-primary)] interactive:hover:bg-[var(--btn-primary-hover-bg)] interactive:active:bg-[var(--btn-primary-pressed-bg)] interactive:active:text-[color:var(--btn-on-primary-pressed)]',
+    vibrant: 'border-transparent bg-[var(--btn-accent-bg)] text-[color:var(--btn-on-primary)] interactive:hover:bg-[var(--btn-accent-hover-bg)] interactive:hover:[background-image:linear-gradient(var(--btn-accent-hover-overlay),var(--btn-accent-hover-overlay))] interactive:active:bg-[var(--btn-primary-pressed-bg)] interactive:active:[background-image:none] interactive:active:text-[color:var(--btn-on-primary-pressed)]',
+    tertiary: 'border-[color:var(--btn-neutral-border)] bg-[var(--btn-neutral-bg)] text-[color:var(--btn-neutral-text)] interactive:hover:border-[color:var(--btn-neutral-hover-bg)] interactive:hover:bg-[var(--btn-neutral-hover-bg)] interactive:hover:text-[color:var(--btn-neutral-hover-text)] interactive:active:border-[color:var(--btn-neutral-pressed-bg)] interactive:active:bg-[var(--btn-neutral-pressed-bg)]',
+  },
+  secondary: {
+    primary: 'border-[color:var(--btn-highlight)] bg-transparent text-[color:var(--btn-highlight)] interactive:hover:bg-[var(--btn-soft-bg)] interactive:active:border-[color:var(--btn-outline-pressed-border)] interactive:active:bg-[var(--btn-outline-pressed-bg)] interactive:active:text-[color:var(--btn-outline-pressed-text)]',
+    vibrant: 'border-[color:var(--btn-vibrant-outline-border)] bg-transparent text-[color:var(--btn-highlight)] interactive:hover:border-[color:var(--btn-vibrant-outline-hover-border)] interactive:hover:bg-[var(--btn-vibrant-outline-hover-bg)] interactive:hover:text-[color:var(--btn-vibrant-outline-hover-text)] interactive:active:border-[color:var(--btn-outline-pressed-border)] interactive:active:bg-[var(--btn-outline-pressed-bg)] interactive:active:text-[color:var(--btn-outline-pressed-text)]',
+    tertiary: 'border-[color:var(--btn-neutral-outline-border)] bg-transparent text-[color:var(--btn-neutral-outline-text)] interactive:hover:border-transparent interactive:hover:bg-[var(--btn-neutral-outline-hover-bg)] interactive:hover:text-[color:var(--btn-neutral-outline-hover-text)] interactive:active:border-transparent interactive:active:bg-[var(--btn-neutral-outline-pressed-bg)] interactive:active:text-[color:var(--btn-neutral-outline-pressed-text)]',
+  },
+  tertiary: {
+    primary: 'border-transparent bg-transparent text-[color:var(--btn-highlight)] interactive:hover:bg-[var(--btn-text-hover-bg)] interactive:active:bg-[var(--btn-text-hover-bg)]',
+    vibrant: 'border-transparent bg-[var(--btn-inverse-bg)] text-[color:var(--btn-inverse-text)] interactive:hover:bg-[var(--btn-inverse-hover-bg)] interactive:active:bg-[var(--btn-inverse-hover-bg)]',
+    tertiary: 'border-[color:var(--btn-neutral-ghost-border)] bg-[var(--btn-neutral-ghost-bg)] text-[color:var(--btn-neutral-ghost-text)] [box-shadow:var(--btn-neutral-ghost-shadow)] interactive:hover:bg-[var(--btn-neutral-ghost-hover-bg)] interactive:hover:text-[color:var(--btn-neutral-ghost-hover-text)] interactive:hover:[box-shadow:var(--btn-neutral-ghost-hover-shadow)] interactive:active:bg-[var(--btn-neutral-ghost-pressed-bg)] interactive:active:[box-shadow:var(--btn-neutral-ghost-pressed-shadow)]',
+  },
+}
+
+// kind="gradient": não está no Figma. Fundo = gradiente da marca; hover/pressed
+// sobrepõem um véu (claro/escuro) ao gradiente, sem trocar a cor de fundo.
+const gradientClasses = 'border-transparent bg-[var(--btn-primary-bg)] [background-image:var(--btn-gradient-bg)] text-[color:var(--btn-gradient-text)] interactive:hover:[background-image:linear-gradient(var(--btn-gradient-hover-overlay),var(--btn-gradient-hover-overlay)),var(--btn-gradient-bg)] interactive:active:[background-image:linear-gradient(var(--btn-gradient-pressed-overlay),var(--btn-gradient-pressed-overlay)),var(--btn-gradient-bg)]'
+
+const disabledClasses: Record<ButtonColor, string> = {
+  primary: 'cursor-not-allowed border-transparent bg-[var(--btn-disabled-bg)] text-[color:var(--btn-disabled-text)]',
+  vibrant: 'cursor-not-allowed border-[color:var(--btn-disabled-border)] bg-[var(--btn-disabled-bg)] text-[color:var(--btn-disabled-text)]',
+  tertiary: 'cursor-not-allowed border-transparent bg-[var(--btn-disabled-bg)] text-[color:var(--btn-disabled-text)]',
+}
+
+// Ícone do Figma ("Gaming/plus" = plus do Lucide): 20 px com traço de 1,25 px.
+// O stroke-width do Lucide é medido na grade de 24, então 1,25 × 24/20 = 1,5.
+const ICON_SIZE = 20
+const ICON_STROKE = 1.5
+
+const inactive = computed<boolean>(() => props.disabled || props.loading)
+const hasLeading = computed<boolean>(() => props.loading || !!props.icon || !!slots.leading)
+const hasTrailing = computed<boolean>(() => !!props.iconRight || !!slots.trailing)
+
+const paddingClasses = computed(() => {
+  if (props.iconOnly)
+    return 'w-10 px-0'
+  return [hasLeading.value ? 'pl-3' : 'pl-3.5', hasTrailing.value ? 'pr-3' : 'pr-3.5']
+})
+
+// Elemento renderizado: <button>, <a href> ou o link de rota do app.
+// `to` usa NuxtLink/RouterLink se estiverem registrados (o pacote não depende de
+// vue-router). Link inativo (disabled/loading) vira <a> sem href: <a> não tem
+// `disabled`, então usamos aria-disabled e tiramos do Tab.
+const instance = getCurrentInstance()
+function routerLink(): Component | undefined {
+  const registered = instance?.appContext.components ?? {}
+  return (registered.NuxtLink ?? registered.RouterLink) as Component | undefined
+}
+
+const isLink = computed<boolean>(() => !!(props.href || props.to || props.as))
+
+const tag = computed<string | Component>(() => {
+  if (props.as)
+    return inactive.value && isLink.value ? 'a' : props.as
+  if (!props.href && !props.to)
+    return 'button'
+  if (inactive.value || props.href)
+    return 'a'
+  return routerLink() ?? 'a'
+})
+
+const elementAttrs = computed<Record<string, unknown>>(() => {
+  if (tag.value === 'button')
+    return { type: props.type, disabled: inactive.value }
+  if (inactive.value)
+    return { 'role': 'link', 'aria-disabled': 'true', 'tabindex': -1 }
+  if (props.href)
+    return { href: props.href }
+  if (props.to) {
+    if (tag.value === 'a')
+      return typeof props.to === 'string' ? { href: props.to } : {}
+    return { to: props.to }
+  }
+  return {}
+})
+
+const variantClasses = computed<string>(() => {
+  if (props.kind === 'gradient')
+    return props.disabled ? disabledClasses.primary : gradientClasses
+  return props.disabled ? disabledClasses[props.color] : kindColorClasses[props.kind][props.color]
+})
+
+const classes = computed(() => [
+  'inline-flex h-10 select-none no-underline items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] border border-solid font-exo2 text-base font-semibold leading-none transition-colors',
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--btn-primary-bg)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--color-background)]',
+  paddingClasses.value,
+  variantClasses.value,
+  props.loading && !props.disabled ? 'cursor-wait' : '',
+  props.block ? 'w-full' : '',
+])
+
+function onClick(event: MouseEvent) {
+  if (inactive.value) {
+    event.preventDefault()
+    return
+  }
+  emit('click', event)
+}
+</script>
+
+<template>
+  <component
+    :is="tag"
+    v-bind="elementAttrs"
+    :class="classes"
+    :aria-busy="loading || undefined"
+    @click="onClick"
+  >
+    <svg
+      v-if="loading"
+      data-testid="m-button-spinner"
+      class="size-5 shrink-0 animate-spin"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-opacity="0.25" stroke-width="3" />
+      <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+    </svg>
+    <span v-else-if="icon || $slots.leading" class="inline-flex size-5 shrink-0 items-center justify-center" data-testid="m-button-leading">
+      <slot name="leading">
+        <component :is="icon" :size="ICON_SIZE" :stroke-width="ICON_STROKE" aria-hidden="true" />
+      </slot>
+    </span>
+    <slot v-if="!(iconOnly && (loading || icon))" />
+    <span v-if="hasTrailing && !iconOnly" class="inline-flex size-5 shrink-0 items-center justify-center" data-testid="m-button-trailing">
+      <slot name="trailing">
+        <component :is="iconRight" :size="ICON_SIZE" :stroke-width="ICON_STROKE" aria-hidden="true" />
+      </slot>
+    </span>
+  </component>
+</template>
