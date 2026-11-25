@@ -1,0 +1,5 @@
+node_modules
+dist
+storybook-static
+*.log
+src/styles/themes.css

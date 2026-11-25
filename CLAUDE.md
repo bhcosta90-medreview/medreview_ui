@@ -1,0 +1,63 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## O que é
+
+`@medreview/membros-ui`: design system da área de membros. Biblioteca Vue 3 + TypeScript, estilizada com Tailwind 3, documentada no Storybook 8. O consumidor previsto é o app Nuxt em `../membros` (integração ainda não feita; pacote ainda não publicado).
+
+## Referência visual
+
+Design system no Figma: https://www.figma.com/design/QQ7ABbmrYlqts64yJkxoSg?node-id=326-2498 (fileKey `QQ7ABbmrYlqts64yJkxoSg`). **O Figma é a fonte da verdade** de cores, medidas e variações, inclusive quando diverge do `../membros`.
+
+Onde fica cada coisa no arquivo:
+- Cores das marcas: página "🌈 Cores" (`326:2498`) → frame "2 · Marca por vertical (atual)" → "Verticais" (`2527:82`). Só tem 4 verticais (R1, ORTOP, OFT, ANEST).
+- Botão: página "-- Buttons" (`19:25`). Os frames mais atuais são "Light: Button With Text" (`2342:16883`) e "Dark: Button With Text & Icon" (`19:253`), com altura 40. O frame antigo "Button With Text" (`19:40`) ainda usa 44.
+- O nó da página de cores é grande demais para `get_design_context`; use `get_metadata` para achar o frame e peça o contexto do frame.
+
+## Comandos
+
+```bash
+pnpm storybook                 # gera themes.css e sobe o Storybook em :6006
+pnpm test                      # Vitest (jsdom)
+pnpm vitest run src/components/Button/MButton.spec.ts   # um arquivo
+pnpm vitest run -t "desabilitado"                       # por nome do teste
+pnpm typecheck                 # vue-tsc
+pnpm build                     # tokens + vite lib mode -> dist/
+pnpm tokens                    # só regenera src/styles/themes.css
+```
+
+`src/styles/themes.css` é gerado (gitignored). Os scripts `storybook`, `build` e `build-storybook` já rodam `pnpm tokens` antes.
+
+## Arquitetura de temas
+
+Fluxo: `src/tokens/palette.ts` → `themeVars(vertical, mode)` → `src/tokens/themeCss.ts` (via `scripts/build-theme-css.ts`) → `themes.css`.
+
+- **`palette.ts`** tem três camadas: `brands` (cores da marca por vertical × modo, nomes do Figma: primary, accent, lightPrimary, darkPrimary…), `neutrals` (cinzas e estados por modo, iguais para todas as verticais) e `themeVars()`, que combina as duas e devolve as variáveis CSS resolvidas. As diferenças entre claro e escuro que não são só troca de valor (ex.: hover do primary é 50% da primária no escuro e light-primary-2 no claro) ficam em `themeVars()`.
+- `vascreview` não existe no Figma; ela aponta para o mesmo objeto da `ortopreview`, como no membros.
+- `brandGradients` (→ `--color-brand-gradient`, classe `bg-ds-brand-gradient`) **não está no Figma**: foi copiado do `menuGradient` do membros (botão "Entrar" do login). Fica fora de `brands` porque a `vascreview` tem gradiente próprio. Se o design definir outro, troque lá. O MButton usa esse gradiente no `kind="gradient"` (tokens `--btn-gradient-*`; texto por vertical/modo em `brandGradientText`, escuro nos gradientes claros do modo claro).
+- Variáveis: `--color-*` são as gerais (mesmo padrão de nome do `useTheme.ts` do membros); `--btn-*` são os tokens semânticos do botão. Para um novo componente, crie o prefixo dele (`--chip-*` etc.) em `themeVars()`.
+- **`themes.css`** escopa as variáveis por `[data-vertical="…"][data-mode="…"]`, com r1/dark em `:root` como padrão.
+- **`src/tailwind-preset.ts`** expõe só as cores gerais sob o namespace `ds` (`bg-ds-background`, `text-ds-text`, `bg-ds-primary`). O namespace é obrigatório: o membros usa daisyUI, que já define `primary`/`secondary`, e redefinir essas cores mudaria o app inteiro. Pelo mesmo motivo, nenhum componente usa classes `btn*`.
+- O Storybook (`.storybook/preview.ts`) tem toolbar de vertical/modo; um decorator aplica `data-vertical`/`data-mode` em volta de cada story. O renderer Vue do Storybook não remonta a story quando um global muda (só atualiza args), então o decorator escreve num `reactive` de módulo a cada execução. Não leia `context.globals` dentro do `setup()` do decorator: o valor fica congelado.
+
+## Convenções de componentes
+
+- Componentes em `src/components/<Nome>/` com `M<Nome>.vue`, `types.ts`, `index.ts`, `M<Nome>.stories.ts` e `M<Nome>.spec.ts`; exportados em `src/index.ts`.
+- Classes Tailwind escritas por extenso em mapas (`Record<Variant, string>`), nunca montadas por concatenação: o consumidor gera o CSS varrendo o `dist/` com o `content` do Tailwind, e classes interpoladas não seriam encontradas.
+- Cores só via variáveis de tema: tokens do componente com valor arbitrário (`bg-[var(--btn-primary-bg)]`, `text-[color:var(--btn-on-primary)]`, sempre com o hint `color:` em `text-`/`border-`/`ring-`) ou `ds-*` do preset. Nada de hex nos componentes. Sombra via `[box-shadow:var(--…)]`.
+- Hover e pressed com a variante `interactive:` do preset (`interactive:hover:`, `interactive:active:`), que equivale a `&:not(:disabled):not([aria-disabled="true"])`. Não use `enabled:`: `:enabled` nunca casa com `<a>`, e o MButton pode ser link. Por isso o consumidor **precisa** usar o preset, que é onde a variante está registrada.
+- MButton é polimórfico: `<button>` por padrão; com `href` vira `<a>`; com `to` usa o `NuxtLink`/`RouterLink` registrado no app (lido de `appContext.components`, sem depender de vue-router); `as` força o elemento. Link desabilitado/carregando vira `<a>` sem href, com `aria-disabled` e `tabindex=-1`.
+- Ícones: Lucide. Os componentes recebem o componente do ícone por prop (`:icon="Plus"`) e o renderizam com `<component :is>`, com 20 px e `stroke-width` 1,5. O traço do Lucide é medido na grade de 24, então 1,5 = 1,25 px do Figma. O pacote não importa o Lucide: `lucide-vue-next` é só devDependency (stories/testes). Quando um componente precisar importar um ícone por dentro, declarar como peerDependency e external no Vite. Atenção: o `lucide-vue-next` está deprecated em favor de `@lucide/vue`, mas o `membros` ainda usa o `lucide-vue-next`.
+- API do botão segue o Figma: `kind` (primary preenchido, secondary contorno, tertiary texto) × `color` (primary marca, vibrant destaque, tertiary neutro). O Figma não tem tamanhos nem variante de erro. Exceção fora do Figma: `kind="gradient"` (gradiente da marca, do login do membros), que ignora `color`; hover/pressed sobrepõem um véu claro/escuro ao gradiente.
+- `vue` é external/peerDependency no build.
+- Toda story precisa de um snippet de **uso** (não o código interno da story): use `code(sfc([...ícones Lucide], template))` em `parameters`, que preenche o "Show code" da Docs (`docs.source.code`) e o painel "Como usar" (`parameters.usage`). Story controlada pelos Controls usa `usage: { fromArgs: true }` + `docs.source.transform`. Os helpers ficam em `.storybook/usage.ts`, que também roda no manager (React): não importe Vue nem Lucide nele.
+- O painel "Como usar" é um addon local em `.storybook/manager.ts` e abre selecionado por padrão (`selectedPanel`).
+
+## Build
+
+Vite em lib mode com duas entradas (`index`, `tailwind-preset`), formatos ES e CJS (o `tailwind.config.js` do membros usa `require`). `vite-plugin-dts` gera os tipos; ele é removido do Storybook em `.storybook/main.ts` (`viteFinal`). `themes.css` é copiado para `dist/` no `pnpm build`.
+
+## Documentação de features
+
+Os documentos de cada feature ficam em `docs-bhcosta90/<branch>/` (ignorado pelo gitignore global, não versionado).
