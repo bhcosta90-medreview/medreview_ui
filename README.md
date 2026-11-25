@@ -45,7 +45,8 @@ module.exports = {
 
 ```ts
 import '@grupo-medreview/membros-ui-web/themes.css'
-import { MButton, MCheckbox, MCheckboxTree, MInput, MLink } from '@grupo-medreview/membros-ui-web'
+import { MButton, MCheckbox, MCheckboxTree, MInput, MLink, MSelect } from '@grupo-medreview/membros-ui-web'
+import type { SelectOption } from '@grupo-medreview/membros-ui-web'
 ```
 
 ```vue
@@ -68,6 +69,20 @@ import { Plus, Trash2 } from 'lucide-vue-next'
 
   <!-- v-model = ids das folhas marcadas; items = { id, label, children? }[] -->
   <MCheckboxTree v-model="temas" :items="areas" all-label="Todas as áreas" />
+
+  <!-- options = { value, label, disabled?, icon? }[]; @change recebe a opção inteira -->
+  <MSelect v-model="perfil" :options="perfis" label="Perfil" :error="erroPerfil" />
+  <!-- Busca controlada pelo app: o termo chega em @search (após 300 ms) e o app troca as options -->
+  <MSelect
+    v-model="instituicao"
+    :options="instituicoes"
+    label="Instituição de Ensino"
+    searchable
+    :loading="carregando"
+    :has-more="temMais"
+    @search="buscar"
+    @load-more="carregarMais"
+  />
 </template>
 ```
 

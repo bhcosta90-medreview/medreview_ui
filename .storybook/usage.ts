@@ -10,7 +10,7 @@ export const USAGE_PARAM = 'usage'
 export const NO_ICON = '(nenhum)'
 
 /** Componente cujo snippet é gerado a partir dos args (`parameters.usage.fromArgs`). */
-export type UsageComponent = 'button' | 'input' | 'checkbox'
+export type UsageComponent = 'button' | 'input' | 'checkbox' | 'select'
 
 /** `parameters.usage` de uma story. */
 export interface UsageParameter {
@@ -137,11 +137,42 @@ export function checkboxUsageFromArgs(args: Record<string, unknown>): string {
   return sfc([], `<MCheckbox ${attrs.join(' ')} />`, setup)
 }
 
+/** Gera `<MSelect …>` a partir dos args (só o que difere do padrão). */
+export function selectUsageFromArgs(
+  args: Record<string, unknown>,
+  iconName: (value: unknown) => string | undefined = stringIcon,
+): string {
+  const attrs: string[] = ['v-model="perfil"', ':options="opcoes"']
+  for (const [prop, name] of [['label', 'label'], ['placeholder', 'placeholder'], ['helperText', 'helper-text'], ['error', 'error']] as const) {
+    if (typeof args[prop] === 'string' && args[prop])
+      attrs.push(`${name}="${attr(args[prop] as string)}"`)
+  }
+  if (args.status && args.status !== 'default' && !args.error)
+    attrs.push(`status="${args.status}"`)
+  if (args.disabled)
+    attrs.push('disabled')
+  const icon = iconName(args.icon)
+  if (icon)
+    attrs.push(`:icon="${icon}"`)
+  if (!args.label)
+    attrs.push('aria-label="Descreva o campo"')
+  return sfc(icon ? [icon] : [], `<MSelect ${attrs.join(' ')} />`, [
+    `const perfil = ref<string | null>(null)`,
+    `const opcoes = [`,
+    `  { value: 'estudante', label: 'Estudante' },`,
+    `  { value: 'residente', label: 'Residente' },`,
+    `  { value: 'especialista', label: 'Médico especialista' },`,
+    `]`,
+  ])
+}
+
 /** Gerador do snippet por componente (painel "Como usar"). */
 export function usageFromArgs(component: boolean | UsageComponent, args: Record<string, unknown>): string {
   if (component === 'input')
     return inputUsageFromArgs(args)
   if (component === 'checkbox')
     return checkboxUsageFromArgs(args)
+  if (component === 'select')
+    return selectUsageFromArgs(args)
   return buttonUsageFromArgs(args)
 }
