@@ -5,8 +5,8 @@ import type { Config, PluginAPI } from 'tailwindcss/types/config'
  * variáveis CSS dos temas (`themes.css`).
  *
  * Uso no consumidor:
- *   presets: [require('@medreview/membros-ui/tailwind-preset').default],
- *   content: [..., './node_modules/@medreview/membros-ui/dist/**\/*.{js,cjs}'],
+ *   presets: [require('@medreview/membros-ui-web/tailwind-preset').default],
+ *   content: [..., './node_modules/@medreview/membros-ui-web/dist/**\/*.{js,cjs}'],
  */
 const preset = {
   content: [],

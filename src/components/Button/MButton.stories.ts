@@ -39,7 +39,7 @@ const colors = ['primary', 'vibrant', 'tertiary'] as const
 const allKinds = [...kinds, 'gradient'] as const
 
 const meta = {
-  title: 'Componentes/Button',
+  title: 'Componentes/Forms/Button',
   component: MButton,
   tags: ['autodocs'],
   parameters: {

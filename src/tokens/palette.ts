@@ -141,6 +141,27 @@ export interface NeutralPalette {
   inverseBg: string
   inverseHoverBg: string
   inverseText: string
+  // Campos de formulário (páginas "-- TextField" e "-- Checkbox").
+  /** colors/textarea/bg-surface e backgrounds/surface/bg-surface-default */
+  surface: string
+  /** colors/text/text-secondary-default (label do campo, texto do checkbox) */
+  textSecondary: string
+  /** colors/text/text-tertiary-default (texto de ajuda) */
+  textTertiary: string
+  /** colors/textarea/text-placeholder-default (também a cor do ícone) */
+  placeholder: string
+  /** colors/border/secondary/border-input */
+  inputBorder: string
+  /** colors/border/secondary/border-check */
+  checkBorder: string
+  /** colors/border/context/error */
+  errorBorder: string
+  /** colors/text/text-error */
+  errorText: string
+  /** colors/border/context/succes */
+  successBorder: string
+  /** colors/text/text-success */
+  successText: string
 }
 
 export const neutrals: Record<ThemeMode, NeutralPalette> = {
@@ -175,6 +196,16 @@ export const neutrals: Record<ThemeMode, NeutralPalette> = {
     inverseBg: '#FFFFFF', // bg-inverse-default
     inverseHoverBg: '#8A98AC', // bg-inverse-hover
     inverseText: '#1A1F25', // text-inverse-default
+    surface: '#1A1F25',
+    textSecondary: '#D1D9E0',
+    textTertiary: '#8A98AC',
+    placeholder: '#8A98AC',
+    inputBorder: '#617188',
+    checkBorder: '#8A98AC',
+    errorBorder: '#EC8DB0',
+    errorText: '#EC8DB0',
+    successBorder: '#7CE1A7',
+    successText: '#7CE1A7',
   },
   light: {
     background: '#FFFFFF',
@@ -208,6 +239,16 @@ export const neutrals: Record<ThemeMode, NeutralPalette> = {
     inverseBg: '#1A1F25',
     inverseHoverBg: '#38444F',
     inverseText: '#FFFFFF',
+    surface: '#FFFFFF',
+    textSecondary: '#38444F',
+    textTertiary: '#556371',
+    placeholder: '#556371',
+    inputBorder: '#D1D9E0',
+    checkBorder: '#556371',
+    errorBorder: '#B52C63',
+    errorText: '#741538',
+    successBorder: '#30BB6B',
+    successText: '#226341',
   },
 }
 
@@ -219,7 +260,8 @@ export function withAlpha(hex: string, alpha: number): string {
 
 /**
  * Variáveis CSS resolvidas para uma vertical/modo. Os nomes `--color-*` seguem o
- * padrão do membros; os `--btn-*` são os tokens semânticos do MButton.
+ * padrão do membros; os `--btn-*`, `--input-*`, `--checkbox-*` e `--link-*` são
+ * os tokens semânticos do MButton, MInput, MCheckbox e MLink.
  */
 export function themeVars(vertical: Vertical, mode: ThemeMode): Record<string, string> {
   const b = brands[vertical][mode]
@@ -293,6 +335,45 @@ export function themeVars(vertical: Vertical, mode: ThemeMode): Record<string, s
     '--btn-disabled-bg': n.disabledBg,
     '--btn-disabled-text': n.disabledText,
     '--btn-disabled-border': n.disabledBorder,
+
+    // MInput (página "-- TextField"). Hover = primária a 50% ("border/primary/focused"),
+    // Selected (foco) = primária. Erro/sucesso mantêm a cor em hover e foco.
+    '--input-bg': n.surface,
+    '--input-border': n.inputBorder,
+    '--input-hover-border': withAlpha(b.primaryAlphaBase, 0.5),
+    '--input-focus-border': b.primary,
+    '--input-text': n.text,
+    '--input-placeholder': n.placeholder,
+    '--input-icon': n.placeholder,
+    '--input-label': n.textSecondary,
+    '--input-helper': n.textTertiary,
+    '--input-error': n.errorBorder,
+    '--input-error-text': n.errorText,
+    '--input-success': n.successBorder,
+    '--input-success-text': n.successText,
+    // Botão "Mostrar/Esconder" da senha (formato texto, fora do Figma): cor da marca.
+    '--input-toggle-text': b.primary,
+    '--input-disabled-bg': n.disabledBg,
+    '--input-disabled-border': n.disabledBorder,
+    '--input-disabled-text': n.disabledText,
+
+    // MCheckbox (página "-- Checkbox"). Anel de foco: primária a 50% no escuro,
+    // "interactive-focus" (light-primary) no claro. O ✓ tem a cor da superfície.
+    '--checkbox-bg': n.surface,
+    '--checkbox-border': n.checkBorder,
+    '--checkbox-active': b.primary,
+    '--checkbox-mark': n.surface,
+    '--checkbox-focus-ring': dark ? withAlpha(b.primaryAlphaBase, 0.5) : b.lightPrimary,
+    '--checkbox-label': n.textSecondary,
+    '--checkbox-checked-label': n.text,
+    '--checkbox-disabled-bg': n.disabledBg,
+    '--checkbox-disabled-border': n.disabledBorder,
+    '--checkbox-disabled-mark': n.disabledText,
+    '--checkbox-disabled-text': n.disabledText,
+
+    // MLink (fora do Figma, que não tem link de texto): cor "text-highlight" da
+    // marca, a mesma do item selecionado da página "-- Anchor".
+    '--link-text': b.primary,
   }
 }
 

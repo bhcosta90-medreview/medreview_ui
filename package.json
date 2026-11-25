@@ -1,5 +1,5 @@
 {
-  "name": "@medreview/membros-ui",
+  "name": "@medreview/membros-ui-web",
   "version": "0.1.0",
   "description": "Design system da área de membros (Vue 3 + TypeScript + Tailwind)",
   "type": "module",
@@ -36,7 +36,7 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "peerDependencies": {
-    "vue": "^3.4.0"
+    "vue": "^3.5.0"
   },
   "devDependencies": {
     "@storybook/addon-essentials": "^8.6",
