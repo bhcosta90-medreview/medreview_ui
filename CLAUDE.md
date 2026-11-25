@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## O que é
 
-`@medreview/membros-ui-web`: design system da área de membros. Biblioteca Vue 3 + TypeScript, estilizada com Tailwind 3, documentada no Storybook 8. O consumidor previsto é o app Nuxt em `../membros` (integração ainda não feita; pacote ainda não publicado).
+`@grupo-medreview/membros-ui-web`: design system da área de membros. Biblioteca Vue 3 + TypeScript, estilizada com Tailwind 3, documentada no Storybook 8. O consumidor previsto é o app Nuxt em `../membros` (integração ainda não feita; pacote publicado no GitHub Packages da org `grupo-medreview`).
 
 ## Referência visual
 
@@ -68,7 +68,7 @@ Vite em lib mode com duas entradas (`index`, `tailwind-preset`), formatos ES e C
 
 ## Release
 
-`.github/workflows/release.yml` roda a cada push na `main`: o job `verify` (typecheck, `pnpm test`, `scripts/next-version.test.sh`) precisa passar para o `release` criar a versão. A regra fica em `scripts/next-version.sh`: base é a maior tag `X.Y.Z`/`vX.Y.Z` (ou `0.0.0`); branch com segmento `bugfix/` ou `hotfix/` sobe o patch, qualquer outra sobe o minor. O bot grava o `version` do `package.json`, commita `chore(release): X.Y.Z [skip ci]` e cria a tag `X.Y.Z` nesse commit (push atômico, com retry se a `main` andar). **Não altere o `version` do `package.json` à mão**; para subir o major, crie a tag manualmente (ex.: `1.0.0`). Com proteção de branch na `main`, o workflow precisa do secret `RELEASE_TOKEN`. Ainda não há lint (ESLint); quando existir um `pnpm lint`, ele entra no `verify`.
+`.github/workflows/release.yml` roda a cada push na `main`: o job `verify` (typecheck, `pnpm test`, `scripts/next-version.test.sh`, `pnpm build`) precisa passar para o `release` criar a versão. A regra fica em `scripts/next-version.sh`: base é a maior tag `X.Y.Z`/`vX.Y.Z` (ou `0.0.0`); branch com segmento `bugfix/` ou `hotfix/` sobe o patch, qualquer outra sobe o minor. O bot grava o `version` do `package.json`, commita `chore(release): X.Y.Z [skip ci]` e cria a tag `X.Y.Z` nesse commit (push atômico, com retry se a `main` andar). O job `publish` faz checkout da tag, `pnpm build` e `pnpm publish` no GitHub Packages (`publishConfig` no `package.json`) com o `GITHUB_TOKEN`. O escopo `@grupo-medreview` **tem** que ser o nome da org dona do repo (`grupo-medreview/system-designer-membros`); o GitHub Packages recusa outro. O `verify` também roda `pnpm build`, para não sair tag sem pacote. **Não altere o `version` do `package.json` à mão**; para subir o major, crie a tag manualmente (ex.: `1.0.0`). Com proteção de branch na `main`, o workflow precisa do secret `RELEASE_TOKEN`. Ainda não há lint (ESLint); quando existir um `pnpm lint`, ele entra no `verify`.
 
 ## Documentação de features
 
