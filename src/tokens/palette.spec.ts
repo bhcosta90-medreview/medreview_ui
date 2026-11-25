@@ -62,6 +62,37 @@ describe('palette', () => {
     expect(themeVars('oftreview', 'light')['--btn-gradient-text']).toBe('#191C1F')
   })
 
+  it('tokens do campo conferem com o Figma ("-- TextField")', () => {
+    const dark = themeVars('r1', 'dark')
+    const light = themeVars('r1', 'light')
+    expect(dark['--input-bg']).toBe('#1A1F25')
+    expect(dark['--input-border']).toBe('#617188')
+    expect(dark['--input-hover-border']).toBe('#D6713A80')
+    expect(dark['--input-focus-border']).toBe('#D6713A')
+    expect(dark['--input-error']).toBe('#EC8DB0')
+    expect(dark['--input-success']).toBe('#7CE1A7')
+    expect(light['--input-bg']).toBe('#FFFFFF')
+    expect(light['--input-border']).toBe('#D1D9E0')
+    expect(light['--input-hover-border']).toBe('#8730EA80')
+    expect(light['--input-focus-border']).toBe('#802FE9')
+    expect(light['--input-error']).toBe('#B52C63')
+    expect(light['--input-error-text']).toBe('#741538')
+    expect(light['--input-success-text']).toBe('#226341')
+  })
+
+  it('tokens do checkbox conferem com o Figma ("-- Checkbox")', () => {
+    const dark = themeVars('r1', 'dark')
+    const light = themeVars('r1', 'light')
+    expect(dark['--checkbox-border']).toBe('#8A98AC')
+    expect(dark['--checkbox-active']).toBe('#D6713A')
+    expect(dark['--checkbox-mark']).toBe('#1A1F25')
+    expect(dark['--checkbox-focus-ring']).toBe('#D6713A80')
+    expect(light['--checkbox-border']).toBe('#556371')
+    expect(light['--checkbox-mark']).toBe('#FFFFFF')
+    expect(light['--checkbox-focus-ring']).toBe('#ECE0FA')
+    expect(light['--checkbox-disabled-mark']).toBe('#8A98AC')
+  })
+
   it('normalizeVertical cai para r1 com vertical desconhecida', () => {
     expect(normalizeVertical('xpto')).toBe('r1')
     expect(normalizeVertical('oftreview')).toBe('oftreview')
