@@ -1,0 +1,88 @@
+import { brandGradients, brandGradientText, brands, modes, neutrals, normalizeVertical, themeVars, verticals, withAlpha } from './palette'
+import { buildThemeCss } from './themeCss'
+
+const color = /^(#[0-9A-F]{6}([0-9A-F]{2})?|transparent|none|rgba\(.+\)|(inset )?0 .+|linear-gradient\(\d+deg(, #[0-9A-F]{6} [\d.]+%)+\))$/i
+
+describe('palette', () => {
+  it('tem as 5 verticais × 2 modos com todas as cores da marca em hex', () => {
+    expect(Object.keys(brands).sort()).toEqual([...verticals].sort())
+    for (const v of verticals) {
+      for (const m of modes) {
+        for (const [token, value] of Object.entries(brands[v][m]))
+          expect(value, `${v}/${m}/${token}`).toMatch(/^#[0-9A-F]{6}$/i)
+      }
+    }
+  })
+
+  it('confere com valores de referência do Figma', () => {
+    expect(brands.r1.dark.primary).toBe('#D6713A')
+    expect(brands.r1.light.primary).toBe('#802FE9')
+    expect(brands.anestreview.dark.accent).toBe('#80B4FF')
+    expect(brands.oftreview.light.primary).toBe('#A66F00')
+    expect(neutrals.dark.textOnPrimary).toBe('#101111')
+    expect(neutrals.light.disabledBg).toBe('#EFF1F4')
+  })
+
+  it('vascreview espelha a ortopreview', () => {
+    expect(brands.vascreview).toBe(brands.ortopreview)
+  })
+
+  it('withAlpha gera #RRGGBBAA', () => {
+    expect(withAlpha('#D6713A', 0.1)).toBe('#D6713A1A')
+    expect(withAlpha('#D6713A', 0.5)).toBe('#D6713A80')
+  })
+
+  it('themeVars resolve todos os tokens com valores válidos', () => {
+    for (const v of verticals) {
+      for (const m of modes) {
+        for (const [name, value] of Object.entries(themeVars(v, m)))
+          expect(value, `${v}/${m}/${name}`).toMatch(color)
+      }
+    }
+  })
+
+  it('hover do primary: 50% da primária no escuro, light-primary-2 no claro', () => {
+    expect(themeVars('r1', 'dark')['--btn-primary-hover-bg']).toBe('#D6713A80')
+    expect(themeVars('r1', 'light')['--btn-primary-hover-bg']).toBe('#B686F4')
+  })
+
+  it('gradiente da marca vem do menuGradient do membros, com vasc própria', () => {
+    expect(Object.keys(brandGradients).sort()).toEqual([...verticals].sort())
+    expect(themeVars('r1', 'dark')['--color-brand-gradient']).toBe(
+      'linear-gradient(90deg, #643E2D 0%, #E58D56 33.43%, #9F6A49 62.69%, #602700 96.6%)',
+    )
+    expect(brandGradients.vascreview).not.toEqual(brandGradients.ortopreview)
+  })
+
+  it('tokens do botão gradient: fundo = gradiente da marca, texto escuro nos gradientes claros', () => {
+    expect(Object.keys(brandGradientText).sort()).toEqual([...verticals].sort())
+    expect(themeVars('r1', 'dark')['--btn-gradient-bg']).toBe(brandGradients.r1.dark)
+    expect(themeVars('r1', 'dark')['--btn-gradient-text']).toBe('#FFFFFF')
+    expect(themeVars('anestreview', 'light')['--btn-gradient-text']).toBe('#111213')
+    expect(themeVars('oftreview', 'light')['--btn-gradient-text']).toBe('#191C1F')
+  })
+
+  it('normalizeVertical cai para r1 com vertical desconhecida', () => {
+    expect(normalizeVertical('xpto')).toBe('r1')
+    expect(normalizeVertical('oftreview')).toBe('oftreview')
+  })
+})
+
+describe('buildThemeCss', () => {
+  const css = buildThemeCss()
+
+  it('gera um bloco por vertical/modo e o padrão em :root', () => {
+    expect(css).toContain(':root {')
+    for (const v of verticals) {
+      for (const m of modes)
+        expect(css).toContain(`[data-vertical="${v}"][data-mode="${m}"] {`)
+    }
+  })
+
+  it('declara as variáveis com os valores resolvidos', () => {
+    const block = css.split('[data-vertical="anestreview"][data-mode="light"] {')[1].split('}')[0]
+    expect(block).toContain('--btn-primary-bg: #00B6F1;')
+    expect(block).toContain('--btn-on-primary: #FFFFFF;')
+    expect(block).toContain('--btn-disabled-bg: #EFF1F4;')
+  })
+})
