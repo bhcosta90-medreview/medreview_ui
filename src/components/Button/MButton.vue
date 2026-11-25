@@ -84,10 +84,19 @@ const disabledClasses: Record<ButtonColor, string> = {
   tertiary: 'cursor-not-allowed border-transparent !bg-[var(--btn-disabled-bg)] text-[color:var(--btn-disabled-text)]',
 }
 
-// Ícone do Figma ("Gaming/plus" = plus do Lucide): 20 px com traço de 1,25 px.
-// O stroke-width do Lucide é medido na grade de 24, então 1,25 × 24/20 = 1,5.
-const ICON_SIZE = 20
-const ICON_STROKE = 1.5
+// Ícone por tamanho (Figma: "Botão ícone + texto" e "Tamanhos Botão Ícone"):
+// xs 16 px / traço 1,25 px, sm 20 / 1,5, md-xl 24 / 2. O traço do Figma é em px
+// reais; o stroke-width do Lucide é medido na grade de 24, então vira
+// traço × 24 / tamanho (xs 1,875, sm 1,8, md-xl 2).
+const iconSizes: Record<ButtonSize, { size: number, stroke: number, box: string }> = {
+  xs: { size: 16, stroke: 1.875, box: 'size-4' },
+  sm: { size: 20, stroke: 1.8, box: 'size-5' },
+  md: { size: 24, stroke: 2, box: 'size-6' },
+  lg: { size: 24, stroke: 2, box: 'size-6' },
+  xl: { size: 24, stroke: 2, box: 'size-6' },
+}
+
+const iconSize = computed(() => iconSizes[props.size])
 
 const inactive = computed<boolean>(() => props.disabled || props.loading)
 const hasLeading = computed<boolean>(() => props.loading || !!props.icon || !!slots.leading)
@@ -170,7 +179,7 @@ function onClick(event: MouseEvent) {
     <svg
       v-if="loading"
       data-testid="m-button-spinner"
-      class="size-5 shrink-0 animate-spin"
+      :class="[iconSize.box, 'shrink-0 animate-spin']"
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
@@ -178,15 +187,15 @@ function onClick(event: MouseEvent) {
       <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-opacity="0.25" stroke-width="3" />
       <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
     </svg>
-    <span v-else-if="icon || $slots.leading" class="inline-flex size-5 shrink-0 items-center justify-center" data-testid="m-button-leading">
+    <span v-else-if="icon || $slots.leading" :class="[iconSize.box, 'inline-flex shrink-0 items-center justify-center']" data-testid="m-button-leading">
       <slot name="leading">
-        <component :is="icon" :size="ICON_SIZE" :stroke-width="ICON_STROKE" aria-hidden="true" />
+        <component :is="icon" :size="iconSize.size" :stroke-width="iconSize.stroke" aria-hidden="true" />
       </slot>
     </span>
     <slot v-if="!(iconOnly && (loading || icon))" />
-    <span v-if="hasTrailing && !iconOnly" class="inline-flex size-5 shrink-0 items-center justify-center" data-testid="m-button-trailing">
+    <span v-if="hasTrailing && !iconOnly" :class="[iconSize.box, 'inline-flex shrink-0 items-center justify-center']" data-testid="m-button-trailing">
       <slot name="trailing">
-        <component :is="iconRight" :size="ICON_SIZE" :stroke-width="ICON_STROKE" aria-hidden="true" />
+        <component :is="iconRight" :size="iconSize.size" :stroke-width="iconSize.stroke" aria-hidden="true" />
       </slot>
     </span>
   </component>
