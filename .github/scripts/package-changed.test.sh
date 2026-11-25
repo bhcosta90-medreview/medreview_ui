@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Testes do package-changed.sh e do latest-tag.sh.
-# Uso: bash scripts/package-changed.test.sh
+# Uso: bash .github/scripts/package-changed.test.sh
 set -uo pipefail
 
 dir="$(dirname "$0")"
@@ -37,7 +37,7 @@ assert "tsconfig" "true" "$(changed "" "tsconfig.json")"
 assert "gerador do themes.css" "true" "$(changed "" "scripts/build-theme-css.ts")"
 assert "docs e CI" "false" "$(changed "" $'README.md\nCLAUDE.md\n.github/workflows/release.yml')"
 assert "Storybook e Tailwind do Storybook" "false" "$(changed "" $'.storybook/preview.ts\ntailwind.config.ts\npostcss.config.js')"
-assert "outros scripts" "false" "$(changed "" $'scripts/next-version.sh\nscripts/package-changed.sh')"
+assert "outros scripts" "false" "$(changed "" $'.github/scripts/next-version.sh\n.github/scripts/package-changed.sh')"
 assert "nada mudou" "false" "$(changed "" "")"
 assert "arquivo com src no meio não conta" "false" "$(changed "" "docs/src/x.ts")"
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Calcula a próxima versão semver a partir das tags do repositório.
 #
-# Uso: scripts/next-version.sh <branch-de-origem>
+# Uso: .github/scripts/next-version.sh <branch-de-origem>
 #
 # - Base: a maior tag X.Y.Z ou vX.Y.Z (pré-releases e tags fora do padrão são
 #   ignoradas); 0.0.0 se não houver nenhuma.
