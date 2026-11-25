@@ -35,6 +35,7 @@ const code = (value: string) => ({ docs: { source: { code: value } }, [USAGE_PAR
 
 const kinds = ['primary', 'secondary', 'tertiary'] as const
 const colors = ['primary', 'vibrant', 'tertiary'] as const
+const sizes = ['md', 'lg'] as const
 // gradient fica fora das grades kind × color: ignora `color`.
 const allKinds = [...kinds, 'gradient'] as const
 
@@ -45,13 +46,14 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: 'Botão do design system. Referência: Figma, página "-- Buttons". `kind` é o estilo (preenchido, contorno, texto) e `color` é a cor (marca, destaque, neutro). `kind="gradient"` (fora do Figma) preenche com o gradiente da marca e ignora `color`.',
+        component: 'Botão do design system. Referência: Figma, página "-- Buttons". `kind` é o estilo (preenchido, contorno, texto) e `color` é a cor (marca, destaque, neutro). `kind="gradient"` (fora do Figma) preenche com o gradiente da marca e ignora `color`. `size="lg"` (48 px, fora do Figma) é para a ação principal da tela.',
       },
     },
   },
   argTypes: {
     kind: { control: 'inline-radio', options: allKinds },
     color: { control: 'inline-radio', options: colors },
+    size: { control: 'inline-radio', options: sizes, description: '`md` = 40 px (Figma). `lg` = 48 px, fora do Figma (ação principal do membros).' },
     type: { control: 'inline-radio', options: ['button', 'submit', 'reset'] },
     icon: iconControl,
     iconRight: iconControl,
@@ -62,6 +64,7 @@ const meta = {
   args: {
     kind: 'primary',
     color: 'primary',
+    size: 'md',
     disabled: false,
     loading: false,
     block: false,
@@ -140,6 +143,27 @@ export const Estados: Story = {
             <MButton v-bind="args" :kind="k" :color="c" loading>Button</MButton>
           </template>
         </div>
+      </div>`,
+  }),
+}
+
+export const Tamanhos: Story = {
+  parameters: code(sfc(['Plus'], `
+<!-- size: md (40 px, padrão, Figma) | lg (48 px, fora do Figma: ação principal da tela) -->
+<MButton>Salvar</MButton>
+<MButton size="lg">Atualizar informações</MButton>
+<MButton :icon="Plus" size="lg" icon-only aria-label="Adicionar" />`)),
+  render: args => ({
+    components: { MButton },
+    setup: () => ({ args, icons, sizes }),
+    template: `
+      <div class="grid w-fit grid-cols-[auto_repeat(3,auto)] items-center gap-x-6 gap-y-4">
+        <template v-for="s in sizes" :key="s">
+          <span class="text-sm opacity-70">size: {{ s }}</span>
+          <MButton v-bind="args" :size="s">Button</MButton>
+          <MButton v-bind="args" :size="s" :icon="icons.Plus">Adicionar</MButton>
+          <MButton v-bind="args" :size="s" :icon="icons.Plus" icon-only aria-label="Adicionar" />
+        </template>
       </div>`,
   }),
 }

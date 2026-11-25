@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { type Component, computed, type Slots, useSlots } from 'vue'
 import { useRouterLink } from '../../utils/routerLink'
-import type { ButtonColor, ButtonKind, ButtonProps } from './types'
+import type { ButtonColor, ButtonKind, ButtonProps, ButtonSize } from './types'
 
 const props = withDefaults(defineProps<ButtonProps>(), {
   kind: 'primary',
   color: 'primary',
+  size: 'md',
   disabled: false,
   loading: false,
   block: false,
@@ -43,6 +44,17 @@ const kindColorClasses: Record<Exclude<ButtonKind, 'gradient'>, Record<ButtonCol
 // sobrepõem um véu (claro/escuro) ao gradiente, sem trocar a cor de fundo.
 const gradientClasses = 'border-transparent !bg-[var(--btn-primary-bg)] ![background-image:var(--btn-gradient-bg)] text-[color:var(--btn-gradient-text)] interactive:hover:![background-image:linear-gradient(var(--btn-gradient-hover-overlay),var(--btn-gradient-hover-overlay)),var(--btn-gradient-bg)] interactive:active:![background-image:linear-gradient(var(--btn-gradient-pressed-overlay),var(--btn-gradient-pressed-overlay)),var(--btn-gradient-bg)]'
 
+// md = 40 (Figma). lg = 48, fora do Figma (ação principal do membros).
+const sizeClasses: Record<ButtonSize, string> = {
+  md: 'h-10',
+  lg: 'h-12',
+}
+
+const iconOnlySizeClasses: Record<ButtonSize, string> = {
+  md: 'w-10 px-0',
+  lg: 'w-12 px-0',
+}
+
 const disabledClasses: Record<ButtonColor, string> = {
   primary: 'cursor-not-allowed border-transparent !bg-[var(--btn-disabled-bg)] text-[color:var(--btn-disabled-text)]',
   vibrant: 'cursor-not-allowed border-[color:var(--btn-disabled-border)] !bg-[var(--btn-disabled-bg)] text-[color:var(--btn-disabled-text)]',
@@ -60,7 +72,7 @@ const hasTrailing = computed<boolean>(() => !!props.iconRight || !!slots.trailin
 
 const paddingClasses = computed(() => {
   if (props.iconOnly)
-    return 'w-10 px-0'
+    return iconOnlySizeClasses[props.size]
   return [hasLeading.value ? 'pl-3' : 'pl-3.5', hasTrailing.value ? 'pr-3' : 'pr-3.5']
 })
 
@@ -104,8 +116,9 @@ const variantClasses = computed<string>(() => {
 })
 
 const classes = computed(() => [
-  'inline-flex h-10 select-none no-underline items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] border border-solid font-exo2 text-base font-semibold leading-none transition-colors',
+  'inline-flex select-none no-underline items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] border border-solid font-exo2 text-base font-semibold leading-none transition-colors',
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--btn-primary-bg)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--color-background)]',
+  sizeClasses[props.size],
   paddingClasses.value,
   variantClasses.value,
   props.loading && !props.disabled ? 'cursor-wait' : '',

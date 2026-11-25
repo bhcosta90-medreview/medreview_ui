@@ -61,6 +61,8 @@ export function buttonUsageFromArgs(
     attrs.push(`kind="${args.kind}"`)
   if (args.color && args.color !== 'primary')
     attrs.push(`color="${args.color}"`)
+  if (args.size && args.size !== 'md')
+    attrs.push(`size="${args.size}"`)
   const icon = iconName(args.icon)
   const iconRight = args.iconOnly ? undefined : iconName(args.iconRight)
   if (icon)

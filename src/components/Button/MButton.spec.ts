@@ -164,6 +164,33 @@ describe('MButton', () => {
     expect(w.attributes('aria-label')).toBe('Adicionar')
   })
 
+  describe('size', () => {
+    it('padrão é md: altura 40', () => {
+      const w = mount(MButton)
+      expect(has(w, 'h-10')).toBe(true)
+      expect(has(w, 'h-12')).toBe(false)
+    })
+
+    it('size="lg": altura 48', () => {
+      const w = mount(MButton, { props: { size: 'lg' } })
+      expect(has(w, 'h-12')).toBe(true)
+      expect(has(w, 'h-10')).toBe(false)
+    })
+
+    it('iconOnly com lg: quadrado 48×48', () => {
+      const w = mount(MButton, { props: { iconOnly: true, icon: Plus, size: 'lg' }, attrs: { 'aria-label': 'Adicionar' } })
+      expect(has(w, 'w-12')).toBe(true)
+      expect(has(w, 'w-10')).toBe(false)
+      expect(has(w, 'px-0')).toBe(true)
+    })
+
+    it('iconOnly padrão continua 40×40', () => {
+      const w = mount(MButton, { props: { iconOnly: true, icon: Plus }, attrs: { 'aria-label': 'Adicionar' } })
+      expect(has(w, 'w-10')).toBe(true)
+      expect(has(w, 'w-12')).toBe(false)
+    })
+  })
+
   it('block ocupa a largura toda', () => {
     expect(has(mount(MButton, { props: { block: true } }), 'w-full')).toBe(true)
     expect(has(mount(MButton), 'w-full')).toBe(false)
