@@ -1,8 +1,15 @@
 {
-  "name": "@medreview/membros-ui-web",
+  "name": "@grupo-medreview/membros-ui-web",
   "version": "0.1.0",
   "description": "Design system da área de membros (Vue 3 + TypeScript + Tailwind)",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/grupo-medreview/system-designer-membros.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "packageManager": "pnpm@8.15.9",
   "files": [
     "dist"

@@ -2,16 +2,16 @@ name: Release
 
 # A cada push na main (merge de PR ou merge local enviado), valida o código e,
 # se passar, cria a próxima versão: atualiza o package.json, commita
-# "chore(release): X.Y.Z [skip ci]" e cria a tag X.Y.Z nesse commit.
+# "chore(release): X.Y.Z [skip ci]" e cria a tag X.Y.Z nesse commit. Depois
+# publica essa versão no GitHub Packages da org grupo-medreview.
 # Tag sem prefixo (ex.: 1.3.0). Regra de versão em scripts/next-version.sh.
 
 on:
   push:
     branches: [main]
 
-permissions:
-  contents: write
-  pull-requests: read
+# Cada job declara só o que usa.
+permissions: {}
 
 jobs:
   verify:
@@ -19,6 +19,8 @@ jobs:
     # dispara workflows; a trava cobre o caso do RELEASE_TOKEN.
     if: ${{ !startsWith(github.event.head_commit.message, 'chore(release):') }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
 
@@ -40,9 +42,19 @@ jobs:
       - name: Testes do script de versão
         run: bash scripts/next-version.test.sh
 
+      # Garante que a lib empacota antes de criar a tag; senão haveria versão
+      # sem pacote publicado.
+      - name: Build
+        run: pnpm build
+
   release:
     needs: verify
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    outputs:
+      version: ${{ steps.release.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -80,6 +92,7 @@ jobs:
           echo "branch=$branch" >> "$GITHUB_OUTPUT"
 
       - name: Cria a versão
+        id: release
         env:
           BRANCH: ${{ steps.source.outputs.branch }}
         run: |
@@ -102,6 +115,7 @@ jobs:
             git tag -a "$version" -m "$version"
 
             if git push --atomic origin HEAD:main "$version"; then
+              echo "version=$version" >> "$GITHUB_OUTPUT"
               echo "### Versão criada: \`$version\`" >> "$GITHUB_STEP_SUMMARY"
               echo "Branch de origem: \`${BRANCH:-desconhecida}\`" >> "$GITHUB_STEP_SUMMARY"
               exit 0
@@ -113,3 +127,41 @@ jobs:
 
           echo "Não foi possível criar a versão depois de 5 tentativas." >&2
           exit 1
+
+  publish:
+    # Publica no GitHub Packages (npm.pkg.github.com) a versão que acabou de
+    # ser criada. O escopo do pacote (@grupo-medreview) tem que ser o nome da
+    # org dona do repositório. Se falhar, dá para reexecutar só este job: a
+    # tag já existe e o checkout é feito nela.
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release.outputs.version }}
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: '@grupo-medreview'
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Publica
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          # O checkout é da tag (HEAD destacado), por isso --no-git-checks.
+          pnpm publish --no-git-checks
+          echo "### Pacote publicado: \`@grupo-medreview/membros-ui-web@$VERSION\`" >> "$GITHUB_STEP_SUMMARY"
