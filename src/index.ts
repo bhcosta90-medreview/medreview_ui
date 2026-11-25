@@ -1,5 +1,6 @@
 export * from './components/Button'
 export * from './components/Checkbox'
 export * from './components/CheckboxTree'
+export * from './components/Link'
 export * from './tokens/palette'
 export { buildThemeCss } from './tokens/themeCss'
