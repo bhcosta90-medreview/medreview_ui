@@ -46,14 +46,14 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: 'Botão do design system. Referência: Figma, página "-- Buttons". `kind` é o estilo (preenchido, contorno, texto) e `color` é a cor (marca, destaque, neutro). `kind="gradient"` (fora do Figma) preenche com o gradiente da marca e ignora `color`. `size` segue a escala do Figma ("Tamanhos de botão"): xs 36, sm 40, md 44 (padrão), lg 48 e xl 56 px.',
+        component: 'Botão do design system. Referência: Figma, página "-- Buttons". `kind` é o estilo (preenchido, contorno, texto) e `color` é a cor (marca, destaque, neutro). `kind="gradient"` (fora do Figma) preenche com o gradiente da marca e ignora `color`. `size` segue a escala do Figma ("Tamanhos de botão"): xs 36, sm 40, md 44 (padrão), lg 48 e xl 56 px. O ícone acompanha o tamanho: xs 16, sm 20, md a xl 24 px, com o traço do Figma.',
       },
     },
   },
   argTypes: {
     kind: { control: 'inline-radio', options: allKinds },
     color: { control: 'inline-radio', options: colors },
-    size: { control: 'inline-radio', options: sizes, description: 'Altura / texto / padding horizontal (Figma): xs 36/14/12, sm 40/14/14, md 44/16/16 (padrão), lg 48/16/20, xl 56/16/24.' },
+    size: { control: 'inline-radio', options: sizes, description: 'Altura / texto / padding horizontal (Figma): xs 36/14/12, sm 40/14/14, md 44/16/16 (padrão), lg 48/16/20, xl 56/16/24. Ícone: xs 16, sm 20, md-xl 24 px.' },
     type: { control: 'inline-radio', options: ['button', 'submit', 'reset'] },
     icon: iconControl,
     iconRight: iconControl,

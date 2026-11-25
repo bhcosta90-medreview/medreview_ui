@@ -26,7 +26,7 @@ export interface ButtonProps {
   iconOnly?: boolean
   /**
    * Ícone antes do texto (ou o ícone do `iconOnly`). Componente Lucide, ex.: `Plus`.
-   * Renderizado com 20 px e traço do Figma. Para outro SVG, use o slot `leading`.
+   * Renderizado com o tamanho e o traço do Figma para o `size` (xs 16 px, sm 20, md-xl 24). Para outro SVG, use o slot `leading`.
    */
   icon?: Component
   /** Ícone depois do texto. Componente Lucide. Para outro SVG, use o slot `trailing`. */

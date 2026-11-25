@@ -123,13 +123,13 @@ describe('MButton', () => {
     expect(html.indexOf('m-button-trailing')).toBeGreaterThan(html.indexOf('Texto'))
   })
 
-  it('icon/iconRight: renderiza o Lucide com 20 px e traço do Figma', () => {
+  it('icon/iconRight: renderiza o Lucide com 24 px e traço do Figma (md)', () => {
     const w = mount(MButton, { props: { icon: Plus, iconRight: ArrowRight }, slots: { default: 'Texto' } })
     const svgs = w.findAll('svg')
     expect(svgs).toHaveLength(2)
     for (const svg of svgs) {
-      expect(svg.attributes('width')).toBe('20')
-      expect(svg.attributes('stroke-width')).toBe('1.5')
+      expect(svg.attributes('width')).toBe('24')
+      expect(svg.attributes('stroke-width')).toBe('2')
       expect(svg.attributes('aria-hidden')).toBe('true')
     }
     expect(w.find('[data-testid="m-button-leading"] svg').classes().join(' ')).toContain('lucide-plus')
@@ -199,12 +199,31 @@ describe('MButton', () => {
       expect(has(right, prIcon)).toBe(true)
     })
 
-    it.each(table)('size="%s": iconOnly quadrado na altura, ícone de 20', (size, h, _t, _g, _pl, _pr, _pli, _pri, width) => {
+    it.each(table)('size="%s": iconOnly quadrado na altura', (size, h, _t, _g, _pl, _pr, _pli, _pri, width) => {
       const w = mount(MButton, { props: { iconOnly: true, icon: Plus, size }, attrs: { 'aria-label': 'Adicionar' } })
       expect(has(w, h)).toBe(true)
       expect(has(w, width)).toBe(true)
       expect(has(w, 'px-0')).toBe(true)
-      expect(w.find('svg').attributes('width')).toBe('20')
+    })
+
+    // Figma: xs 16 px / 1,25 px, sm 20 / 1,5, md-xl 24 / 2 (traço em px reais,
+    // convertido para a grade de 24 do Lucide: traço × 24 / tamanho).
+    it.each([
+      ['xs', '16', '1.875', 'size-4'],
+      ['sm', '20', '1.8', 'size-5'],
+      ['md', '24', '2', 'size-6'],
+      ['lg', '24', '2', 'size-6'],
+      ['xl', '24', '2', 'size-6'],
+    ] as const)('size="%s": ícone de %s px com stroke-width %s', (size, px, stroke, box) => {
+      const w = mount(MButton, { props: { size, icon: Plus, iconRight: ArrowRight }, slots: { default: 'Texto' } })
+      for (const svg of w.findAll('svg')) {
+        expect(svg.attributes('width')).toBe(px)
+        expect(svg.attributes('stroke-width')).toBe(stroke)
+      }
+      expect(w.find('[data-testid="m-button-leading"]').classes()).toContain(box)
+      expect(w.find('[data-testid="m-button-trailing"]').classes()).toContain(box)
+      const loading = mount(MButton, { props: { size, loading: true } })
+      expect(loading.find('[data-testid="m-button-spinner"]').classes()).toContain(box)
     })
 
     it('raio de 10 px em todos os tamanhos', () => {
