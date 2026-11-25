@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { type Component, computed, type Slots, useSlots } from 'vue'
-import { useRouterLink } from '../../utils/routerLink'
+import type { Component, Slots } from 'vue'
 import type { ButtonColor, ButtonKind, ButtonProps, ButtonSize } from './types'
+import { computed, useSlots } from 'vue'
+import { useRouterLink } from '../../utils/routerLink'
 
 const props = withDefaults(defineProps<ButtonProps>(), {
   kind: 'primary',
@@ -107,7 +108,10 @@ const paddingClasses = computed(() => {
     return iconOnlySizeClasses[props.size]
   const left = paddingLeftClasses[props.size]
   const right = paddingRightClasses[props.size]
-  return [hasLeading.value ? left.icon : left.text, hasTrailing.value ? right.icon : right.text]
+  return [
+    hasLeading.value ? left.icon : left.text,
+    hasTrailing.value ? right.icon : right.text,
+  ]
 })
 
 // Elemento renderizado: <button>, <a href> ou o link de rota do app.
@@ -119,8 +123,11 @@ const routerLink = useRouterLink()
 const isLink = computed<boolean>(() => !!(props.href || props.to || props.as))
 
 const tag = computed<string | Component>(() => {
-  if (props.as)
-    return inactive.value && isLink.value ? 'a' : props.as
+  if (props.as) {
+    return inactive.value && isLink.value
+      ? 'a'
+      : props.as
+  }
   if (!props.href && !props.to)
     return 'button'
   if (inactive.value || props.href)
@@ -136,8 +143,11 @@ const elementAttrs = computed<Record<string, unknown>>(() => {
   if (props.href)
     return { href: props.href }
   if (props.to) {
-    if (tag.value === 'a')
-      return typeof props.to === 'string' ? { href: props.to } : {}
+    if (tag.value === 'a') {
+      return typeof props.to === 'string'
+        ? { href: props.to }
+        : {}
+    }
     return { to: props.to }
   }
   return {}
@@ -155,7 +165,9 @@ const classes = computed(() => [
   sizeClasses[props.size],
   paddingClasses.value,
   variantClasses.value,
-  props.loading && !props.disabled ? 'cursor-wait' : '',
+  props.loading && !props.disabled
+    ? 'cursor-wait'
+    : '',
   props.block ? 'w-full' : '',
 ])
 
@@ -179,7 +191,7 @@ function onClick(event: MouseEvent) {
     <svg
       v-if="loading"
       data-testid="m-button-spinner"
-      :class="[iconSize.box, 'shrink-0 animate-spin']"
+      class="shrink-0 animate-spin" :class="[iconSize.box]"
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
@@ -187,13 +199,13 @@ function onClick(event: MouseEvent) {
       <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-opacity="0.25" stroke-width="3" />
       <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
     </svg>
-    <span v-else-if="icon || $slots.leading" :class="[iconSize.box, 'inline-flex shrink-0 items-center justify-center']" data-testid="m-button-leading">
+    <span v-else-if="icon || $slots.leading" class="inline-flex shrink-0 items-center justify-center" :class="[iconSize.box]" data-testid="m-button-leading">
       <slot name="leading">
         <component :is="icon" :size="iconSize.size" :stroke-width="iconSize.stroke" aria-hidden="true" />
       </slot>
     </span>
     <slot v-if="!(iconOnly && (loading || icon))" />
-    <span v-if="hasTrailing && !iconOnly" :class="[iconSize.box, 'inline-flex shrink-0 items-center justify-center']" data-testid="m-button-trailing">
+    <span v-if="hasTrailing && !iconOnly" class="inline-flex shrink-0 items-center justify-center" :class="[iconSize.box]" data-testid="m-button-trailing">
       <slot name="trailing">
         <component :is="iconRight" :size="iconSize.size" :stroke-width="iconSize.stroke" aria-hidden="true" />
       </slot>

@@ -19,7 +19,7 @@ const props = withDefaults(defineProps<SelectProps>(), {
 const emit = defineEmits<{
   change: [option: SelectOption | null]
   search: [term: string]
-  'load-more': []
+  loadMore: []
 }>()
 
 const model = defineModel<SelectValue | null>({ default: null })
@@ -40,7 +40,10 @@ const optionId = (index: number): string => `${listboxId.value}-option-${index}`
 const currentStatus = computed<SelectStatus>(() => (props.error ? 'error' : props.status))
 const message = computed<string | undefined>(() => props.error || props.helperText || undefined)
 const describedBy = computed<string | undefined>(() => {
-  const ids = [attrs['aria-describedby'] as string | undefined, message.value ? messageId.value : undefined]
+  const ids = [
+    attrs['aria-describedby'] as string | undefined,
+    message.value ? messageId.value : undefined,
+  ]
   return ids.filter(Boolean).join(' ') || undefined
 })
 
@@ -51,7 +54,9 @@ const selectedOption = computed<SelectOption | null>(() => {
   if (model.value === null || model.value === undefined)
     return null
   return props.options.find(o => o.value === model.value)
-    ?? (remembered.value?.value === model.value ? remembered.value : null)
+    ?? (remembered.value?.value === model.value
+      ? remembered.value
+      : null)
 })
 watch(selectedOption, (option) => {
   if (option)
@@ -78,7 +83,9 @@ function lastEnabled(): number {
 
 function scrollActiveIntoView() {
   nextTick(() => {
-    const el = activeIndex.value >= 0 ? document.getElementById(optionId(activeIndex.value)) : null
+    const el = activeIndex.value >= 0
+      ? document.getElementById(optionId(activeIndex.value))
+      : null
     el?.scrollIntoView?.({ block: 'nearest' })
   })
 }
@@ -88,7 +95,9 @@ function openList() {
     return
   open.value = true
   const selected = props.options.findIndex(o => o.value === model.value)
-  activeIndex.value = isEnabled(selected) ? selected : firstEnabled()
+  activeIndex.value = isEnabled(selected)
+    ? selected
+    : firstEnabled()
   scrollActiveIntoView()
 }
 
@@ -123,7 +132,9 @@ function choose(index: number) {
 function move(step: 1 | -1) {
   let i = activeIndex.value
   if (i < 0) {
-    activeIndex.value = step === 1 ? firstEnabled() : lastEnabled()
+    activeIndex.value = step === 1
+      ? firstEnabled()
+      : lastEnabled()
   }
   else {
     for (i += step; i >= 0 && i < props.options.length; i += step) {
@@ -154,14 +165,18 @@ function onKeydown(event: KeyboardEvent) {
     case 'ArrowDown':
     case 'ArrowUp':
       event.preventDefault()
-      move(key === 'ArrowDown' ? 1 : -1)
+      move(key === 'ArrowDown'
+        ? 1
+        : -1)
       break
     case 'Home':
     case 'End':
       if (props.searchable)
         break
       event.preventDefault()
-      activeIndex.value = key === 'Home' ? firstEnabled() : lastEnabled()
+      activeIndex.value = key === 'Home'
+        ? firstEnabled()
+        : lastEnabled()
       scrollActiveIntoView()
       break
     case 'Enter':
@@ -224,7 +239,7 @@ function onScroll() {
     return
   if (el.scrollTop + el.clientHeight >= el.scrollHeight - LOAD_MORE_THRESHOLD) {
     loadMoreAt = props.options.length
-    emit('load-more')
+    emit('loadMore')
   }
 }
 
@@ -242,7 +257,9 @@ const showList = computed<boolean>(() => open.value && (props.options.length > 0
 const showEmpty = computed<boolean>(() => props.searchable && !props.loading && props.options.length === 0)
 const inputValue = computed<string>(() => (open.value ? term.value : selectedLabel.value))
 const inputPlaceholder = computed<string | undefined>(() => (open.value && selectedLabel.value) || props.placeholder)
-const activeDescendant = computed<string | undefined>(() => (open.value && activeIndex.value >= 0 ? optionId(activeIndex.value) : undefined))
+const activeDescendant = computed<string | undefined>(() => (open.value && activeIndex.value >= 0
+  ? optionId(activeIndex.value)
+  : undefined))
 
 // Valores do Figma (página "-- Dropdown"): caixa igual à do MInput (altura 44,
 // padding 16, gap 10, raio 14, borda 1). No foco (State=Selected) a borda é de
@@ -277,10 +294,12 @@ const itemClasses: Record<ItemState, string> = {
   active: 'cursor-pointer bg-[var(--select-item-active-bg)] text-[color:var(--select-item-active-text)]',
   disabled: 'cursor-not-allowed text-[color:var(--select-item-disabled-text)]',
 }
-const itemState = (index: number): ItemState => {
+function itemState(index: number): ItemState {
   if (props.options[index].disabled)
     return 'disabled'
-  return index === activeIndex.value ? 'active' : 'idle'
+  return index === activeIndex.value
+    ? 'active'
+    : 'idle'
 }
 
 // Ícones de 20 px com traço de 1,25 px no Figma: 1,25 × 24/20 = 1,5 na grade do Lucide.
@@ -427,7 +446,9 @@ const ICON_STROKE = 1.5
           aria-selected="false"
           class="flex h-12 shrink-0 items-center pl-2 pr-6 text-base leading-[1.25] text-[color:var(--input-placeholder)]"
           data-testid="m-select-loading"
-        >{{ loadingText }}</li>
+        >
+          {{ loadingText }}
+        </li>
 
         <li
           v-else-if="showEmpty"
@@ -436,7 +457,9 @@ const ICON_STROKE = 1.5
           aria-selected="false"
           class="flex h-12 shrink-0 items-center pl-2 pr-6 text-base leading-[1.25] text-[color:var(--input-placeholder)]"
           data-testid="m-select-empty"
-        >{{ noResultsText }}</li>
+        >
+          {{ noResultsText }}
+        </li>
       </ul>
     </div>
 
@@ -445,6 +468,8 @@ const ICON_STROKE = 1.5
       :id="messageId"
       class="text-sm leading-[1.25]"
       :class="disabled ? disabledText : messageClasses[currentStatus]"
-    >{{ message }}</p>
+    >
+      {{ message }}
+    </p>
   </div>
 </template>

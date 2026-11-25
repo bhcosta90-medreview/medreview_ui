@@ -44,9 +44,9 @@ module.exports = {
 ```
 
 ```ts
-import '@grupo-medreview/membros-ui-web/themes.css'
-import { MButton, MCheckbox, MCheckboxTree, MInput, MLink, MSelect } from '@grupo-medreview/membros-ui-web'
 import type { SelectOption } from '@grupo-medreview/membros-ui-web'
+import { MButton, MCheckbox, MCheckboxTree, MInput, MLink, MSelect } from '@grupo-medreview/membros-ui-web'
+import '@grupo-medreview/membros-ui-web/themes.css'
 ```
 
 ```vue
@@ -55,17 +55,25 @@ import { Plus, Trash2 } from 'lucide-vue-next'
 </script>
 
 <template>
-  <MButton :icon="Plus">Adicionar</MButton>
-  <MButton kind="secondary" color="tertiary">Cancelar</MButton>
+  <MButton :icon="Plus">
+    Adicionar
+  </MButton>
+  <MButton kind="secondary" color="tertiary">
+    Cancelar
+  </MButton>
   <!-- size: "md" (40 px, padrão) ou "lg" (48 px, fora do Figma: ação principal da tela) -->
-  <MButton size="lg">Atualizar informações</MButton>
+  <MButton size="lg">
+    Atualizar informações
+  </MButton>
   <MButton :icon="Trash2" icon-only aria-label="Excluir" />
 
   <MInput v-model="email" type="email" label="E-mail" autocomplete="username" :error="erroEmail" />
   <!-- password-toggle: "icon" (olho, padrão) ou "text" ("Mostrar"/"Esconder") -->
   <MInput v-model="senha" type="password" label="Senha" password-toggle="text" autocomplete="current-password" />
   <MCheckbox v-model="manterConectado" label="Continuar conectado" />
-  <MLink to="/auth/password-reset">Esqueci minha senha</MLink>
+  <MLink to="/auth/password-reset">
+    Esqueci minha senha
+  </MLink>
 
   <!-- v-model = ids das folhas marcadas; items = { id, label, children? }[] -->
   <MCheckboxTree v-model="temas" :items="areas" all-label="Todas as áreas" />

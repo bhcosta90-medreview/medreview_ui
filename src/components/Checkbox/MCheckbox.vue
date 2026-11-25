@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, useAttrs, useId } from 'vue'
 import type { CheckboxProps } from './types'
+import { computed, useAttrs, useId } from 'vue'
 
 defineOptions({ inheritAttrs: false })
 
@@ -34,7 +34,9 @@ function onChange(event: Event) {
 }
 
 type Visual = 'unchecked' | 'checked' | 'indeterminate'
-const visual = computed<Visual>(() => (indeterminate.value ? 'indeterminate' : checked.value ? 'checked' : 'unchecked'))
+const visual = computed<Visual>(() => (indeterminate.value
+  ? 'indeterminate'
+  : checked.value ? 'checked' : 'unchecked'))
 
 // Valores do Figma (página "-- Checkbox"): caixa 20×20, raio 4, borda 1; gap 10
 // até o texto (Exo 2 Regular 16, altura de linha 24); hover pinta a borda com a
@@ -56,7 +58,9 @@ const boxDisabledClasses: Record<Visual, string> = {
 const labelClasses = computed<string>(() => {
   if (props.disabled)
     return 'text-[color:var(--checkbox-disabled-text)]'
-  return visual.value === 'unchecked' ? 'text-[color:var(--checkbox-label)]' : 'text-[color:var(--checkbox-checked-label)]'
+  return visual.value === 'unchecked'
+    ? 'text-[color:var(--checkbox-label)]'
+    : 'text-[color:var(--checkbox-checked-label)]'
 })
 </script>
 

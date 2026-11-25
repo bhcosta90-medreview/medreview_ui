@@ -1,12 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
+import type { Component } from 'vue'
 import { fn } from '@storybook/test'
 import { ArrowRight, ExternalLink, icons as lucideIcons, Plus } from 'lucide-vue-next'
-import { type Component, markRaw } from 'vue'
+import { markRaw } from 'vue'
 import { buttonUsageFromArgs, NO_ICON, sfc, USAGE_PARAM } from '../../../.storybook/usage'
 import MButton from './MButton.vue'
 
 // Ícones Lucide (o "Gaming/plus" do Figma é o Plus do Lucide).
-const icons = { Plus: markRaw(Plus), ArrowRight: markRaw(ArrowRight) }
+const icons = {
+  Plus: markRaw(Plus),
+  ArrowRight: markRaw(ArrowRight),
+}
 
 // Controle de ícone nos Controls/Docs: um select com todos os ícones do Lucide,
 // mapeado nome → componente. markRaw evita que o Vue torne o componente reativo.
@@ -19,7 +23,9 @@ const iconControl = {
   options: Object.keys(iconMapping),
   mapping: iconMapping,
   description: 'Ícone Lucide (nome do componente, ex.: Plus, Trash2, ArrowRight).',
-  table: { type: { summary: 'Component (Lucide)' } },
+  table: {
+    type: { summary: 'Component (Lucide)' },
+  },
 }
 
 function iconName(value: unknown): string | undefined {
@@ -31,7 +37,14 @@ function iconName(value: unknown): string | undefined {
 }
 
 // Snippet de uso: vai para o "Show code" da Docs e para o painel "Como usar".
-const code = (value: string) => ({ docs: { source: { code: value } }, [USAGE_PARAM]: { code: value } })
+function code(value: string) {
+  return {
+    docs: {
+      source: { code: value },
+    },
+    [USAGE_PARAM]: { code: value },
+  }
+}
 
 const kinds = ['primary', 'secondary', 'tertiary'] as const
 const colors = ['primary', 'vibrant', 'tertiary'] as const
@@ -54,7 +67,10 @@ const meta = {
     kind: { control: 'inline-radio', options: allKinds },
     color: { control: 'inline-radio', options: colors },
     size: { control: 'inline-radio', options: sizes, description: 'Altura / texto / padding horizontal (Figma): xs 36/14/12, sm 40/14/14, md 44/16/16 (padrão), lg 48/16/20, xl 56/16/24. Ícone: xs 16, sm 20, md-xl 24 px.' },
-    type: { control: 'inline-radio', options: ['button', 'submit', 'reset'] },
+    type: {
+      control: 'inline-radio',
+      options: ['button', 'submit', 'reset'],
+    },
     icon: iconControl,
     iconRight: iconControl,
     href: { control: 'text', description: 'Vira `<a href>`.' },
@@ -217,7 +233,10 @@ export const Link: Story = {
 <MButton to="/cursos" disabled>Indisponível</MButton>`)),
   render: args => ({
     components: { MButton },
-    setup: () => ({ args, external: markRaw(ExternalLink) }),
+    setup: () => ({
+      args,
+      external: markRaw(ExternalLink),
+    }),
     template: `
       <div class="flex flex-wrap items-center gap-3">
         <MButton v-bind="args" href="https://grupomedreview.com.br/" target="_blank" rel="noopener" kind="secondary" :icon-right="external">Site da MedReview</MButton>

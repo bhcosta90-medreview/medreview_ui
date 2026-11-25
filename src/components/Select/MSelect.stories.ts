@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
+import type { Component } from 'vue'
 import type { SelectOption } from './types'
 import { icons as lucideIcons, MessagesSquare, UserRoundSearch } from 'lucide-vue-next'
-import { type Component, markRaw, ref } from 'vue'
+import { markRaw, ref } from 'vue'
 import { NO_ICON, selectUsageFromArgs, sfc, USAGE_PARAM } from '../../../.storybook/usage'
 import MSelect from './MSelect.vue'
 
@@ -18,7 +19,14 @@ function iconName(value: unknown): string | undefined {
   return Object.keys(iconMapping).find(name => iconMapping[name] === value)
 }
 
-const code = (value: string) => ({ docs: { source: { code: value } }, [USAGE_PARAM]: { code: value } })
+function code(value: string) {
+  return {
+    docs: {
+      source: { code: value },
+    },
+    [USAGE_PARAM]: { code: value },
+  }
+}
 
 const statuses = ['default', 'error', 'success'] as const
 
@@ -46,7 +54,9 @@ const meta = {
       options: Object.keys(iconMapping),
       mapping: iconMapping,
       description: 'Ícone Lucide à esquerda (ex.: UserRoundSearch).',
-      table: { type: { summary: 'Component (Lucide)' } },
+      table: {
+        type: { summary: 'Component (Lucide)' },
+      },
     },
     modelValue: { control: false },
     options: { control: 'object' },
@@ -64,7 +74,10 @@ const meta = {
   },
   render: args => ({
     components: { MSelect },
-    setup: () => ({ args, valor: ref<string | number | null>(null) }),
+    setup: () => ({
+      args,
+      valor: ref<string | number | null>(null),
+    }),
     template: '<div class="max-w-sm pb-64"><MSelect v-bind="args" v-model="valor" /></div>',
   }),
 } satisfies Meta<typeof MSelect>
@@ -92,7 +105,11 @@ export const Estados: Story = {
 <MSelect v-model="perfil" :options="opcoes" label="Especialidade" disabled />`, [`const perfil = ref<string | null>(null)`])),
   render: () => ({
     components: { MSelect },
-    setup: () => ({ statuses, perfis, UserRoundSearch: markRaw(UserRoundSearch) }),
+    setup: () => ({
+      statuses,
+      perfis,
+      UserRoundSearch: markRaw(UserRoundSearch),
+    }),
     template: `
       <div class="flex flex-col gap-6 pb-64">
         <p class="text-sm opacity-70">Passe o mouse e clique nos campos para ver hover, selecionado e a lista.</p>
@@ -124,10 +141,18 @@ export const ComIcones: Story = {
       const icon = markRaw(MessagesSquare)
       const canais: SelectOption[] = [
         { value: 'forum', label: 'Fórum', icon },
-        { value: 'chat', label: 'Chat (indisponível)', icon, disabled: true },
+        {
+          value: 'chat',
+          label: 'Chat (indisponível)',
+          icon,
+          disabled: true,
+        },
         { value: 'email', label: 'E-mail', icon },
       ]
-      return { canais, canal: ref(null) }
+      return {
+        canais,
+        canal: ref(null),
+      }
     },
     template: '<div class="max-w-sm pb-64"><MSelect v-model="canal" :options="canais" label="Canal" placeholder="Selecione" /></div>',
   }),
@@ -186,7 +211,12 @@ export const ComBusca: Story = {
         await new Promise(resolve => setTimeout(resolve, 500))
         const filtradas = instituicoes.filter(i => i.label.toLowerCase().includes(termo.toLowerCase()))
         const fatia = filtradas.slice((pagina - 1) * PAGINA, pagina * PAGINA)
-        opcoes.value = reset ? fatia : [...opcoes.value, ...fatia]
+        opcoes.value = reset
+          ? fatia
+          : [
+              ...opcoes.value,
+              ...fatia,
+            ]
         temMais.value = pagina * PAGINA < filtradas.length
         carregando.value = false
       }
@@ -200,7 +230,14 @@ export const ComBusca: Story = {
         carregar(false)
       }
       carregar(true)
-      return { instituicao, opcoes, carregando, temMais, buscar, carregarMais }
+      return {
+        instituicao,
+        opcoes,
+        carregando,
+        temMais,
+        buscar,
+        carregarMais,
+      }
     },
     template: `
       <div class="flex max-w-sm flex-col gap-2 pb-80">

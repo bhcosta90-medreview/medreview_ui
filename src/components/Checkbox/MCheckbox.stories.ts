@@ -4,7 +4,14 @@ import { checkboxUsageFromArgs, sfc, USAGE_PARAM } from '../../../.storybook/usa
 import MCheckbox from './MCheckbox.vue'
 
 // Snippet de uso: vai para o "Show code" da Docs e para o painel "Como usar".
-const code = (value: string) => ({ docs: { source: { code: value } }, [USAGE_PARAM]: { code: value } })
+function code(value: string) {
+  return {
+    docs: {
+      source: { code: value },
+    },
+    [USAGE_PARAM]: { code: value },
+  }
+}
 
 const meta = {
   title: 'Componentes/Forms/Checkbox',
