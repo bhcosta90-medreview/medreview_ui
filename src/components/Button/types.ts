@@ -8,21 +8,21 @@ export type ButtonKind = 'primary' | 'secondary' | 'tertiary' | 'gradient'
 /** Cor do botão (Figma: Color). primary = marca, vibrant = destaque, tertiary = neutro. */
 export type ButtonColor = 'primary' | 'vibrant' | 'tertiary'
 /**
- * Altura do botão. md = 40 px (Figma). lg = 48 px, fora do Figma: criado para os
- * botões de ação principal do membros (ex.: "Atualizar informações" do perfil).
+ * Tamanho do botão (Figma: "Tamanhos de botão"). Altura / texto / padding horizontal:
+ * xs 36/14/12, sm 40/14/14, md 44/16/16, lg 48/16/20, xl 56/16/24.
  */
-export type ButtonSize = 'md' | 'lg'
+export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 
 export interface ButtonProps {
   kind?: ButtonKind
   color?: ButtonColor
-  /** Altura: `md` (40 px, padrão) ou `lg` (48 px, fora do Figma). */
+  /** Tamanho: `xs` (36 px), `sm` (40), `md` (44, padrão), `lg` (48) ou `xl` (56). */
   size?: ButtonSize
   disabled?: boolean
   loading?: boolean
   /** Ocupa toda a largura do contêiner. */
   block?: boolean
-  /** Botão só de ícone (quadrado 40×40, ou 48×48 com `size="lg"`). Passe `aria-label`. */
+  /** Botão só de ícone (quadrado com lado igual à altura do `size`: 36 a 56 px). Passe `aria-label`. */
   iconOnly?: boolean
   /**
    * Ícone antes do texto (ou o ícone do `iconOnly`). Componente Lucide, ex.: `Plus`.
