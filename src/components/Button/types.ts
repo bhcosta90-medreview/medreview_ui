@@ -7,15 +7,22 @@ import type { Component } from 'vue'
 export type ButtonKind = 'primary' | 'secondary' | 'tertiary' | 'gradient'
 /** Cor do botão (Figma: Color). primary = marca, vibrant = destaque, tertiary = neutro. */
 export type ButtonColor = 'primary' | 'vibrant' | 'tertiary'
+/**
+ * Altura do botão. md = 40 px (Figma). lg = 48 px, fora do Figma: criado para os
+ * botões de ação principal do membros (ex.: "Atualizar informações" do perfil).
+ */
+export type ButtonSize = 'md' | 'lg'
 
 export interface ButtonProps {
   kind?: ButtonKind
   color?: ButtonColor
+  /** Altura: `md` (40 px, padrão) ou `lg` (48 px, fora do Figma). */
+  size?: ButtonSize
   disabled?: boolean
   loading?: boolean
   /** Ocupa toda a largura do contêiner. */
   block?: boolean
-  /** Botão só de ícone (quadrado 40×40). Passe `aria-label`. */
+  /** Botão só de ícone (quadrado 40×40, ou 48×48 com `size="lg"`). Passe `aria-label`. */
   iconOnly?: boolean
   /**
    * Ícone antes do texto (ou o ícone do `iconOnly`). Componente Lucide, ex.: `Plus`.

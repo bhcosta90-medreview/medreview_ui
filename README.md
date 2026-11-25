@@ -38,6 +38,8 @@ import { Plus, Trash2 } from 'lucide-vue-next'
 <template>
   <MButton :icon="Plus">Adicionar</MButton>
   <MButton kind="secondary" color="tertiary">Cancelar</MButton>
+  <!-- size: "md" (40 px, padrão) ou "lg" (48 px, fora do Figma: ação principal da tela) -->
+  <MButton size="lg">Atualizar informações</MButton>
   <MButton :icon="Trash2" icon-only aria-label="Excluir" />
 
   <MInput v-model="email" type="email" label="E-mail" autocomplete="username" :error="erroEmail" />
