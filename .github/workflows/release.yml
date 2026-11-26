@@ -96,7 +96,7 @@ jobs:
           echo "### Pacote publicado: \`@grupo-medreview/membros-ui-web@$VERSION\`" >> "$GITHUB_STEP_SUMMARY"
 
   storybook:
-    # https://grupo-medreview.github.io/system-designer-membros/
+    # https://grupo-medreview.github.io/medreview_ui/
     # Sai com ou sem versão nova (story mudou também atualiza): da tag, se
     # houve release; senão, do commit do push. always() porque o release pode
     # ter sido pulado. Exige Settings → Pages → Source: GitHub Actions.
