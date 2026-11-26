@@ -21,7 +21,8 @@ Onde fica cada coisa no arquivo:
 ## Comandos
 
 ```bash
-pnpm storybook                 # gera themes.css e sobe o Storybook em :6006
+pnpm dev                       # gera themes.css e sobe o Storybook em :6006 (abre o navegador)
+pnpm dev:no-open               # idem, sem abrir o navegador (usado pelo Lerd)
 pnpm test                      # Vitest (jsdom)
 pnpm vitest run src/components/Button/MButton.spec.ts   # um arquivo
 pnpm vitest run -t "desabilitado"                       # por nome do teste
@@ -32,7 +33,7 @@ pnpm build                     # tokens + vite lib mode -> dist/
 pnpm tokens                    # só regenera src/styles/themes.css
 ```
 
-`src/styles/themes.css` é gerado (gitignored). Os scripts `storybook`, `build` e `build-storybook` já rodam `pnpm tokens` antes.
+`src/styles/themes.css` é gerado (gitignored). Os scripts `dev`, `build` e `build-storybook` já rodam `npm run tokens` antes (com `npm`, não `pnpm`, para funcionar em ambientes sem o pnpm no PATH, como o serviço do Lerd).
 
 ## Arquitetura de temas
 
