@@ -36,7 +36,8 @@
   "scripts": {
     "tokens": "tsx scripts/build-theme-css.ts",
     "build": "npm run tokens && vite build && cp src/styles/themes.css dist/themes.css",
-    "storybook": "npm run tokens && storybook dev -p 6006",
+    "dev": "npm run tokens && storybook dev -p 6006",
+    "dev:no-open": "npm run dev -- --no-open",
     "build-storybook": "npm run tokens && storybook build",
     "test": "vitest run",
     "test:watch": "vitest",

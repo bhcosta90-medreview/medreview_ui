@@ -8,7 +8,8 @@ Storybook publicado (última versão): https://grupo-medreview.github.io/system-
 
 ```bash
 pnpm install
-pnpm storybook        # http://localhost:6006
+pnpm dev              # http://localhost:6006 (abre o navegador)
+pnpm dev:no-open      # idem, sem abrir o navegador
 pnpm test             # Vitest
 pnpm typecheck
 pnpm build            # gera dist/ (lib + preset + themes.css)
