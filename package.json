@@ -35,9 +35,9 @@
   ],
   "scripts": {
     "tokens": "tsx scripts/build-theme-css.ts",
-    "build": "pnpm tokens && vite build && cp src/styles/themes.css dist/themes.css",
-    "storybook": "pnpm tokens && storybook dev -p 6006",
-    "build-storybook": "pnpm tokens && storybook build",
+    "build": "npm run tokens && vite build && cp src/styles/themes.css dist/themes.css",
+    "storybook": "npm run tokens && storybook dev -p 6006",
+    "build-storybook": "npm run tokens && storybook build",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "vue-tsc --noEmit",
