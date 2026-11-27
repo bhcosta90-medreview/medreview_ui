@@ -24,7 +24,7 @@ jobs:
     outputs:
       package-changed: ${{ steps.changes.outputs.package-changed }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # tags, para comparar com a última versão
       - uses: ./.github/actions/setup
@@ -53,11 +53,11 @@ jobs:
       # secrets (primeiro push, antes do ruleset), cai no GITHUB_TOKEN.
       - id: app-token
         if: env.HAS_RELEASE_APP == 'true'
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@v3
         with:
           app-id: ${{ secrets.RELEASE_APP_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           token: ${{ steps.app-token.outputs.token || github.token }}
@@ -80,8 +80,12 @@ jobs:
     permissions:
       contents: read
       packages: write
+    # No job todo: o .npmrc do setup-node (registry-url) usa ${NODE_AUTH_TOKEN}
+    # já no pnpm install, e o setup-node v7 não exporta mais um valor provisório.
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.release.outputs.version }}
       - uses: ./.github/actions/setup
@@ -90,7 +94,6 @@ jobs:
           scope: '@bhcosta90-medreview' # tem que ser o dono do repo
       - run: pnpm build
       - env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ needs.release.outputs.version }}
         run: |
           pnpm publish --no-git-checks # checkout da tag = HEAD destacado
@@ -120,19 +123,19 @@ jobs:
     env:
       REF: ${{ needs.release.outputs.version || github.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.REF }}
       - uses: ./.github/actions/setup
       - run: pnpm build-storybook # já gera o themes.css
       # Nome por tentativa: o "Re-run failed jobs" reaproveita o run, e dois
       # artifacts "github-pages" fazem o deploy-pages falhar.
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: storybook-static
           name: github-pages-${{ github.run_attempt }}
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
       - env:
@@ -158,7 +161,7 @@ jobs:
     env:
       REF: ${{ needs.release.outputs.version || github.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.REF }}
       - uses: ./.github/actions/setup
