@@ -1,8 +1,10 @@
 import type { Config, PluginAPI } from 'tailwindcss/types/config'
+import { fontFamilies, typography } from './tokens/typography'
 
 /**
  * Preset Tailwind do design system. Mapeia as cores semânticas para as
- * variáveis CSS dos temas (`themes.css`).
+ * variáveis CSS dos temas (`themes.css`) e gera as classes da escala
+ * tipográfica (`text-ds-display-1`…, `src/tokens/typography.ts`).
  *
  * Uso no consumidor:
  *   presets: [require('@bhcosta90-medreview/membros-ui-web/tailwind-preset').default],
@@ -29,7 +31,8 @@ const preset = {
         'ds-brand-gradient': 'var(--color-brand-gradient)',
       },
       fontFamily: {
-        exo2: ['"Exo 2"', 'sans-serif'],
+        exo2: [...fontFamilies.exo2],
+        orbitron: [...fontFamilies.orbitron],
       },
     },
   },
@@ -39,6 +42,17 @@ const preset = {
     // usado nos links desabilitados. Ex.: interactive:hover:bg-…
     ({ addVariant }: PluginAPI) => {
       addVariant('interactive', '&:not(:disabled):not([aria-disabled="true"])')
+    },
+    // Escala tipográfica: text-ds-<variant> com fonte, tamanho, altura de linha
+    // e peso juntos (o theme.fontSize não leva a família). Sem cor: herda.
+    // Só entra no CSS se a classe aparecer no content, como qualquer utility.
+    ({ addUtilities }: PluginAPI) => {
+      addUtilities(Object.fromEntries(
+        Object.entries(typography).map(([variant, style]) => [
+          `.text-ds-${variant}`,
+          { ...style },
+        ]),
+      ))
     },
   ],
 } satisfies Config
