@@ -1,12 +1,12 @@
 {
-  "name": "@grupo-medreview/membros-ui-web",
+  "name": "@bhcosta90-medreview/membros-ui-web",
   "type": "module",
   "version": "0.1.0",
   "packageManager": "pnpm@8.15.9",
   "description": "Design system da área de membros (Vue 3 + TypeScript + Tailwind)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/grupo-medreview/medreview_ui.git"
+    "url": "git+https://github.com/bhcosta90-medreview/medreview_ui.git"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"

@@ -1,8 +1,8 @@
-# @grupo-medreview/membros-ui-web
+# @bhcosta90-medreview/membros-ui-web
 
 Design system da área de membros (MedMembers): componentes Vue 3 + TypeScript estilizados com Tailwind 3, com temas por vertical (r1, anestreview, oftreview, vascreview, ortopreview) × modo (dark/light), documentados no Storybook.
 
-Storybook publicado (última versão): https://grupo-medreview.github.io/medreview_ui/
+Storybook publicado (última versão): https://bhcosta90-medreview.github.io/medreview_ui/
 
 ## Desenvolvimento
 
@@ -17,18 +17,18 @@ pnpm build            # gera dist/ (lib + preset + themes.css)
 
 ## Instalação (consumidor)
 
-O pacote é privado e publicado no GitHub Packages da org `grupo-medreview` a cada merge na `main` (versão automática: `hotfix/*`/`bugfix/*` sobem o patch, as demais branches sobem o minor).
+O pacote é privado e publicado no GitHub Packages da conta `bhcosta90-medreview` a cada merge na `main` (versão automática: `hotfix/*`/`bugfix/*` sobem o patch, as demais branches sobem o minor).
 
 ```ini
 # .npmrc do projeto consumidor
-@grupo-medreview:registry=https://npm.pkg.github.com
+@bhcosta90-medreview:registry=https://npm.pkg.github.com
 //npm.pkg.github.com/:_authToken=${NPM_TOKEN}
 ```
 
-`NPM_TOKEN` é um PAT clássico com `read:packages` de alguém com acesso à org `grupo-medreview` (variável de ambiente, nunca no arquivo).
+`NPM_TOKEN` é um PAT clássico com `read:packages` de alguém com acesso à conta `bhcosta90-medreview` (variável de ambiente, nunca no arquivo).
 
 ```bash
-pnpm add @grupo-medreview/membros-ui-web
+pnpm add @bhcosta90-medreview/membros-ui-web
 ```
 
 ## Uso (consumidor)
@@ -36,18 +36,18 @@ pnpm add @grupo-medreview/membros-ui-web
 ```js
 // tailwind.config.js
 module.exports = {
-  presets: [require('@grupo-medreview/membros-ui-web/tailwind-preset').default],
+  presets: [require('@bhcosta90-medreview/membros-ui-web/tailwind-preset').default],
   content: [
     // ...
-    './node_modules/@grupo-medreview/membros-ui-web/dist/**/*.{js,cjs}',
+    './node_modules/@bhcosta90-medreview/membros-ui-web/dist/**/*.{js,cjs}',
   ],
 }
 ```
 
 ```ts
-import type { SelectOption } from '@grupo-medreview/membros-ui-web'
-import { MButton, MCheckbox, MCheckboxTree, MInput, MLink, MSelect } from '@grupo-medreview/membros-ui-web'
-import '@grupo-medreview/membros-ui-web/themes.css'
+import type { SelectOption } from '@bhcosta90-medreview/membros-ui-web'
+import { MButton, MCheckbox, MCheckboxTree, MInput, MLink, MSelect } from '@bhcosta90-medreview/membros-ui-web'
+import '@bhcosta90-medreview/membros-ui-web/themes.css'
 ```
 
 ```vue

@@ -2,7 +2,7 @@ name: Release
 
 # Push na main → verify. Se o pacote mudou desde a última tag: release (versão
 # X.Y.Z no package.json, commit "chore(release): X.Y.Z [skip ci]" e tag) →
-# publish (GitHub Packages da grupo-medreview). O storybook (GitHub Pages) sai
+# publish (GitHub Packages da bhcosta90-medreview). O storybook (GitHub Pages) sai
 # sempre que o verify passa. Lógica em .github/scripts/, setup em
 # .github/actions/setup.
 
@@ -86,17 +86,17 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           registry-url: https://npm.pkg.github.com
-          scope: '@grupo-medreview' # tem que ser o nome da org dona do repo
+          scope: '@bhcosta90-medreview' # tem que ser o dono do repo
       - run: pnpm build
       - env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ needs.release.outputs.version }}
         run: |
           pnpm publish --no-git-checks # checkout da tag = HEAD destacado
-          echo "### Pacote publicado: \`@grupo-medreview/membros-ui-web@$VERSION\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Pacote publicado: \`@bhcosta90-medreview/membros-ui-web@$VERSION\`" >> "$GITHUB_STEP_SUMMARY"
 
   storybook:
-    # https://grupo-medreview.github.io/medreview_ui/
+    # https://bhcosta90-medreview.github.io/medreview_ui/
     # Sai com ou sem versão nova (story mudou também atualiza): da tag, se
     # houve release; senão, do commit do push. always() porque o release pode
     # ter sido pulado. Exige Settings → Pages → Source: GitHub Actions.
