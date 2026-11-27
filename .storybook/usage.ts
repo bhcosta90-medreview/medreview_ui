@@ -10,7 +10,7 @@ export const USAGE_PARAM = 'usage'
 export const NO_ICON = '(nenhum)'
 
 /** Componente cujo snippet é gerado a partir dos args (`parameters.usage.fromArgs`). */
-export type UsageComponent = 'button' | 'input' | 'checkbox' | 'select'
+export type UsageComponent = 'button' | 'input' | 'checkbox' | 'select' | 'text'
 
 /** `parameters.usage` de uma story. */
 export interface UsageParameter {
@@ -201,6 +201,22 @@ export function selectUsageFromArgs(
   ])
 }
 
+/** Gera `<MText …>` a partir dos args (só o que difere do padrão). */
+export function textUsageFromArgs(args: Record<string, unknown>): string {
+  const attrs: string[] = []
+  if (typeof args.variant === 'string' && args.variant && args.variant !== 'body-2')
+    attrs.push(`variant="${args.variant}"`)
+  if (typeof args.as === 'string' && args.as)
+    attrs.push(`as="${attr(args.as)}"`)
+  const text = typeof args.text === 'string' && args.text
+    ? args.text
+    : 'Texto'
+  const open = attrs.length
+    ? `<MText ${attrs.join(' ')}>`
+    : '<MText>'
+  return sfc([], `${open}\n  ${text}\n</MText>`)
+}
+
 /** Gerador do snippet por componente (painel "Como usar"). */
 export function usageFromArgs(component: boolean | UsageComponent, args: Record<string, unknown>): string {
   if (component === 'input')
@@ -209,5 +225,7 @@ export function usageFromArgs(component: boolean | UsageComponent, args: Record<
     return checkboxUsageFromArgs(args)
   if (component === 'select')
     return selectUsageFromArgs(args)
+  if (component === 'text')
+    return textUsageFromArgs(args)
   return buttonUsageFromArgs(args)
 }
