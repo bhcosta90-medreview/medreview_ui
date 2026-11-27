@@ -124,11 +124,16 @@ jobs:
           ref: ${{ env.REF }}
       - uses: ./.github/actions/setup
       - run: pnpm build-storybook # já gera o themes.css
+      # Nome por tentativa: o "Re-run failed jobs" reaproveita o run, e dois
+      # artifacts "github-pages" fazem o deploy-pages falhar.
       - uses: actions/upload-pages-artifact@v3
         with:
           path: storybook-static
+          name: github-pages-${{ github.run_attempt }}
       - id: deploy
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
       - env:
           URL: ${{ steps.deploy.outputs.page_url }}
         run: |
