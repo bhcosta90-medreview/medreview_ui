@@ -1,7 +1,7 @@
 import { brandGradients, brandGradientText, brands, modes, neutrals, normalizeVertical, themeVars, verticals, withAlpha } from './palette'
 import { buildThemeCss } from './themeCss'
 
-const color = /^(#[0-9A-F]{6}([0-9A-F]{2})?|transparent|none|rgba\(.+\)|(inset )?0 .+|linear-gradient\(\d+deg(, #[0-9A-F]{6} [\d.]+%)+\))$/i
+const color = /^(#[0-9A-F]{6}([0-9A-F]{2})?|transparent|none|rgba\(.+\)|(inset )?-?\d+(\.\d+)?(px)? .+|linear-gradient\(\d+deg(, #[0-9A-F]{6} [\d.]+%)+\))$/i
 
 describe('palette', () => {
   it('tem as 5 verticais × 2 modos com todas as cores da marca em hex', () => {
@@ -107,6 +107,17 @@ describe('palette', () => {
     expect(dark['--select-menu-shadow']).toBe('0 4px 20px 0 rgba(100,61,44,0.1), 0 4px 4px 0 #00B6F10D')
     expect(dark['--select-chevron']).toBe('#EFF1F4')
     expect(light['--select-chevron']).toBe('#38444F')
+  })
+
+  it('tokens do card seguem a página "-- Cards" (iguais em todas as verticais)', () => {
+    for (const v of verticals) {
+      const dark = themeVars(v, 'dark')
+      const light = themeVars(v, 'light')
+      expect(dark['--card-bg'], v).toBe('#1A1F25')
+      expect(light['--card-bg'], v).toBe('#FFFFFF')
+      expect(dark['--card-shadow'], v).toBe('none')
+      expect(light['--card-shadow'], v).toBe('5px 4px 20px 0 rgba(46,20,84,0.1), 0 1px 4px 0 rgba(12,12,13,0.1), 0 1px 4px 0 rgba(12,12,13,0.05)')
+    }
   })
 })
 

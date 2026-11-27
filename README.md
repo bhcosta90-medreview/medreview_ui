@@ -46,7 +46,7 @@ module.exports = {
 
 ```ts
 import type { SelectOption } from '@bhcosta90-medreview/membros-ui-web'
-import { MButton, MCheckbox, MCheckboxTree, MInput, MLink, MSelect, MText } from '@bhcosta90-medreview/membros-ui-web'
+import { MButton, MCard, MCheckbox, MCheckboxTree, MInput, MLink, MSelect, MText } from '@bhcosta90-medreview/membros-ui-web'
 import '@bhcosta90-medreview/membros-ui-web/themes.css'
 ```
 
@@ -75,6 +75,20 @@ A escala do Figma vem como classes do preset (fonte, tamanho, peso e altura de l
 ```
 
 Estilos: `display-1..3`, `title-1..3`, `body-1..3`, `helper`, `subtitle` (Exo 2) e `secondary-1..3` (Orbitron).
+
+### Card
+
+`MCard` é a superfície do Figma (fundo do tema, raio 20, sombra só no claro), sem espaçamento interno: o padding vem de quem usa.
+
+```vue
+<template>
+  <MCard class="p-6">
+    <MText variant="title-2">
+      Próxima aula
+    </MText>
+  </MCard>
+</template>
+```
 
 ### Componentes
 

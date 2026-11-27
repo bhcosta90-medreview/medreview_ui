@@ -174,6 +174,8 @@ export interface NeutralPalette {
   surfaceHover: string
   /** Ícone dos itens da lista do select (página "-- Dropdown") */
   menuItemIcon: string
+  /** Shadows/Cards (página "-- Cards"): só no claro. */
+  cardShadow: string
 }
 
 export const neutrals: Record<ThemeMode, NeutralPalette> = {
@@ -220,6 +222,7 @@ export const neutrals: Record<ThemeMode, NeutralPalette> = {
     successText: '#7CE1A7',
     surfaceHover: '#38444F',
     menuItemIcon: '#EFF1F4',
+    cardShadow: 'none',
   },
   light: {
     background: '#FFFFFF',
@@ -265,6 +268,7 @@ export const neutrals: Record<ThemeMode, NeutralPalette> = {
     successText: '#226341',
     surfaceHover: '#D1D9E0',
     menuItemIcon: '#1A1F25',
+    cardShadow: '5px 4px 20px 0 rgba(46,20,84,0.1), 0 1px 4px 0 rgba(12,12,13,0.1), 0 1px 4px 0 rgba(12,12,13,0.05)',
   },
 }
 
@@ -408,6 +412,11 @@ export function themeVars(vertical: Vertical, mode: ThemeMode): Record<string, s
     // MLink (fora do Figma, que não tem link de texto): cor "text-highlight" da
     // marca, a mesma do item selecionado da página "-- Anchor".
     '--link-text': b.primary,
+
+    // MCard (página "-- Cards", nó 2026:6): bg-surface-default; sombra
+    // "Shadows/Cards" só no claro.
+    '--card-bg': n.surface,
+    '--card-shadow': n.cardShadow,
   }
 }
 
