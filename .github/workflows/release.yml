@@ -2,10 +2,10 @@ name: Release
 
 # Push na main → verify. Se o pacote mudou desde a última tag: release (versão
 # X.Y.Z no package.json, commit "chore(release): X.Y.Z [skip ci]" e tag) →
-# publish (GitHub Packages da bhcosta90-medreview). O storybook (GitHub Pages) sai
-# sempre que o verify passa; o vercel (opcional, DEPLOY_VERCEL=true) publica o
-# mesmo Storybook na Vercel. Lógica em .github/scripts/, setup em
-# .github/actions/setup.
+# publish (GitHub Packages da bhcosta90-medreview). Se o Storybook mudou desde a
+# última publicação que deu certo: storybook (GitHub Pages) e vercel (opcional,
+# DEPLOY_VERCEL=true), cada um comparado com o próprio histórico. Lógica em
+# .github/scripts/, setup em .github/actions/setup.
 
 on:
   push:
@@ -21,8 +21,11 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      deployments: read # última publicação do Storybook por ambiente
     outputs:
       package-changed: ${{ steps.changes.outputs.package-changed }}
+      storybook-changed: ${{ steps.storybook-changes.outputs.storybook-changed }}
+      vercel-changed: ${{ steps.storybook-changes.outputs.vercel-changed }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -36,6 +39,10 @@ jobs:
       - run: pnpm build # não cria tag de versão que não empacota
       - id: changes
         run: bash .github/scripts/check-changes.sh
+      - id: storybook-changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/check-storybook-changes.sh
 
   release:
     needs: verify
@@ -101,13 +108,15 @@ jobs:
 
   storybook:
     # https://bhcosta90-medreview.github.io/medreview_ui/
-    # Sai com ou sem versão nova (story mudou também atualiza): da tag, se
+    # Só sai se o Storybook mudou desde a última publicação bem-sucedida no
+    # github-pages (storybook-changed.sh), com ou sem versão nova: da tag, se
     # houve release; senão, do commit do push. always() porque o release pode
     # ter sido pulado. Exige Settings → Pages → Source: GitHub Actions.
     needs: [verify, release]
     if: >-
       always()
       && needs.verify.result == 'success'
+      && needs.verify.outputs.storybook-changed == 'true'
       && (needs.release.result == 'success' || needs.release.result == 'skipped')
     runs-on: ubuntu-latest
     permissions:
@@ -148,16 +157,22 @@ jobs:
     # (Settings → Secrets and variables → Actions → Variables) e os secrets
     # VERCEL_TOKEN, VERCEL_ORG_ID e VERCEL_PROJECT_ID. Projeto da Vercel sem
     # integração Git, para nada sair antes do verify. Mesmas condições e mesmo
-    # REF do storybook; a Vercel só hospeda o storybook-static gerado aqui.
+    # REF do storybook; a Vercel só hospeda o storybook-static gerado aqui. O
+    # ambiente "vercel" guarda o histórico de publicações que o
+    # storybook-changed.sh compara (vercel-changed), separado do github-pages.
     needs: [verify, release]
     if: >-
       always()
       && vars.DEPLOY_VERCEL == 'true'
       && needs.verify.result == 'success'
+      && needs.verify.outputs.vercel-changed == 'true'
       && (needs.release.result == 'success' || needs.release.result == 'skipped')
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    environment:
+      name: vercel
+      url: ${{ steps.deploy.outputs.url }}
     env:
       REF: ${{ needs.release.outputs.version || github.sha }}
     steps:
@@ -166,11 +181,13 @@ jobs:
           ref: ${{ env.REF }}
       - uses: ./.github/actions/setup
       - run: pnpm build-storybook
-      - env:
+      - id: deploy
+        env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
           # Versão fixa da CLI: atualizar de propósito, não com @latest.
           url=$(npx --yes vercel@65.15.0 deploy storybook-static --prod --yes --token "$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "### Storybook publicado na Vercel (\`$REF\`): $url" >> "$GITHUB_STEP_SUMMARY"
