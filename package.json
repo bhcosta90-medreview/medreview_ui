@@ -1,7 +1,7 @@
 {
   "name": "@bhcosta90-medreview/membros-ui-web",
   "type": "module",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "packageManager": "pnpm@8.15.9",
   "description": "Design system da área de membros (Vue 3 + TypeScript + Tailwind)",
   "repository": {
