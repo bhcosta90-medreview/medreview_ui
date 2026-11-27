@@ -46,9 +46,37 @@ module.exports = {
 
 ```ts
 import type { SelectOption } from '@bhcosta90-medreview/membros-ui-web'
-import { MButton, MCheckbox, MCheckboxTree, MInput, MLink, MSelect } from '@bhcosta90-medreview/membros-ui-web'
+import { MButton, MCheckbox, MCheckboxTree, MInput, MLink, MSelect, MText } from '@bhcosta90-medreview/membros-ui-web'
 import '@bhcosta90-medreview/membros-ui-web/themes.css'
 ```
+
+### Fontes
+
+O pacote não carrega fontes: o app carrega a **Exo 2** (400, 500, 600 e 700) e, se usar a tipografia secundária (`secondary-*`, `font-orbitron`), a **Orbitron** (600 e 700). Ex.: Google Fonts, `@nuxtjs/google-fonts` ou `@fontsource`.
+
+### Tipografia
+
+A escala do Figma vem como classes do preset (fonte, tamanho, peso e altura de linha juntos, sem cor) e como o componente `MText`:
+
+```vue
+<template>
+  <MText variant="display-1">
+    Bem-vindo de volta
+  </MText> <!-- <h1> -->
+  <MText variant="title-2">
+    Próximas aulas
+  </MText> <!-- <h3> -->
+  <MText>Texto corrido (body-2)</MText> <!-- <p> -->
+  <MText variant="title-1" as="span">
+    Visual de título num span
+  </MText>
+  <label class="text-ds-body-3">Classe direto no elemento</label>
+</template>
+```
+
+Estilos: `display-1..3`, `title-1..3`, `body-1..3`, `helper`, `subtitle` (Exo 2) e `secondary-1..3` (Orbitron).
+
+### Componentes
 
 ```vue
 <script setup lang="ts">
